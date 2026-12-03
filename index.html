@@ -43,14 +43,44 @@ function hud(){$('hp').textContent=hp;$('coins').textContent=coins;$('xp').textC
 function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
 function drawTree(x,y){box(x+7,y+3,14,24,'#4b3027');box(x+9,y+3,4,22,'#795039');box(x-2,y-17,32,27,'#183d2d');box(x+2,y-25,25,17,'#28603b');box(x+7,y-31,15,12,'#397849');box(x+4,y-19,7,5,'#4c9250');box(x+19,y-12,7,6,'#43834a');box(x+3,y-5,6,5,'#4c9250');box(x+14,y-24,5,4,'#67a45b');box(x+11,y-13,5,4,'#173b2a')}
 function drawHero(x,y){
-// Gedetailleerde held met cape, leren laarzen en zwaard
-box(x-10,y+17,20,5,'#17251e');box(x-8,y+8,7,12,'#47342c');box(x+2,y+8,7,12,'#47342c');box(x-7,y+8,5,4,'#c29a62');box(x+2,y+8,5,4,'#c29a62');
-box(x-10,y-5,20,16,'#245c83');box(x-13,y-2,5,13,'#194365');box(x+8,y-2,5,13,'#194365');box(x-8,y-3,16,11,'#3b91b5');box(x-4,y-1,8,7,'#e1bd79');box(x-2,y-1,4,7,'#f1d89b');
-box(x-8,y-17,16,13,'#d7a16d');box(x-9,y-20,18,6,'#593626');box(x-7,y-23,14,5,'#76503a');box(x-6,y-12,4,3,'#17212b');box(x+3,y-12,4,3,'#17212b');box(x-4,y-7,8,2,'#9b5748');box(x-12,y-19,4,8,'#76503a');box(x+8,y-19,4,8,'#76503a');
-box(x-11,y+1,4,9,'#d7a16d');box(x+7,y+1,4,9,'#d7a16d');box(x-9,y+11,4,3,'#e5c27b');
-if(player.attack>0){box(x+player.face*11-3,y-7,player.face*20,3,'#e8e9df');box(x+player.face*27,y-10,4,9,'#f6d46f');box(x+player.face*8,y-6,5,6,'#8a603e')}
+// Schaduw en cape
+ctx.fillStyle='#17251e99';ctx.beginPath();ctx.ellipse(x,y+18,16,5,0,0,Math.PI*2);ctx.fill();
+box(x-11,y-7,22,22,'#542f36');box(x-14,y-3,5,17,'#713e42');box(x+9,y-3,5,17,'#713e42');box(x-9,y+8,18,8,'#382b35');
+// Laarzen en broek
+box(x-10,y+8,8,11,'#28364a');box(x+2,y+8,8,11,'#28364a');box(x-11,y+15,9,5,'#5c392c');box(x+2,y+15,9,5,'#5c392c');box(x-11,y+17,9,2,'#c19a58');box(x+2,y+17,9,2,'#c19a58');
+// Tuniek met schouderstukken en riem
+box(x-12,y-8,24,20,'#235b82');box(x-15,y-5,6,13,'#b17c45');box(x+9,y-5,6,13,'#b17c45');box(x-10,y-7,20,16,'#347fa6');box(x-3,y-7,6,16,'#1d4b70');box(x-11,y+8,22,4,'#70472f');box(x-3,y+7,6,5,'#e1bd69');box(x-1,y-3,2,7,'#e7d29a');
+// Armen en handschoenen
+box(x-16,y-3,5,12,'#d59b70');box(x+11,y-3,5,12,'#d59b70');box(x-16,y+6,5,4,'#684632');box(x+11,y+6,5,4,'#684632');
+// Hoofd, haar en gezicht
+box(x-9,y-25,18,18,'#dca878');box(x-10,y-29,20,8,'#49302a');box(x-9,y-33,17,6,'#62402e');box(x-12,y-25,4,10,'#49302a');box(x+8,y-25,4,10,'#49302a');box(x-8,y-17,16,5,'#dca878');
+box(x-7,y-21,5,4,'#f3e7c7');box(x+2,y-21,5,4,'#f3e7c7');box(x-5,y-20,2,3,'#263448');box(x+4,y-20,2,3,'#263448');box(x-1,y-15,3,2,'#a86651');box(x-4,y-11,8,2,'#713d38');
+// Kleine gouden gesp en cape-embleem
+box(x-2,y-1,4,4,'#f0cf70');box(x-1,y-6,2,3,'#f6df9a');
+if(player.attack>0){
+let sx=player.face===1?x+13:x-31;
+box(sx,y-8,18,3,'#dce8e7');box(sx+ (player.face===1?14:0),y-11,4,9,'#f4d36e');
+box(player.face===1?x+10:x-14,y-7,5,7,'#815333');box(player.face===1?x+12:x-16,y-9,3,3,'#d8b46b');
 }
-function drawMonster(m){let x=m.x,y=m.y;box(x-13,y+10,26,5,'#17251e');box(x-12,y+4,24,10,'#3d2c36');box(x-14,y-8,28,17,m.color);box(x-11,y-17,22,12,m.color);box(x-13,y-15,5,8,m.color);box(x+8,y-15,5,8,m.color);box(x-10,y-21,6,8,'#d8d1b4');box(x+5,y-21,6,8,'#d8d1b4');box(x-7,y-12,5,5,'#ffdf67');box(x+3,y-12,5,5,'#ffdf67');box(x-6,y-4,12,3,'#251d2c');box(x-3,y-3,2,2,'#f0a3a0');box(x-15,y-26,30,5,'#111');box(x-14,y-25,28,3,'#d95d58');box(x-14,y-25,28*Math.max(0,m.hp/m.max),3,'#82c56d');box(x-9,y+1,4,3,'#b68a62');box(x+5,y+1,4,3,'#b68a62')}
+}
+function drawMonster(m){
+let x=m.x,y=m.y;
+ctx.fillStyle='#17251e99';ctx.beginPath();ctx.ellipse(x,y+16,17,5,0,0,Math.PI*2);ctx.fill();
+// Achterpoten en klauwen
+box(x-12,y+7,9,11,'#332d3c');box(x+3,y+7,9,11,'#332d3c');box(x-14,y+15,11,4,'#b6a18a');box(x+3,y+15,11,4,'#b6a18a');box(x-15,y+17,4,2,'#e5d7bd');box(x+11,y+17,4,2,'#e5d7bd');
+// Lijf met buikplaat
+box(x-15,y-9,30,22,m.color);box(x-12,y-5,24,15,m.color);box(x-8,y-2,16,11,'#b6a28d');box(x-6,y,12,7,'#d1bda0');box(x-2,y-1,4,8,'#8e796c');
+// Schouders, armen en handen
+box(x-20,y-7,7,13,m.color);box(x+13,y-7,7,13,m.color);box(x-21,y+3,7,6,'#473442');box(x+14,y+3,7,6,'#473442');box(x-22,y+7,5,3,'#d1bda0');box(x+17,y+7,5,3,'#d1bda0');
+// Kop, oren en hoorns
+box(x-13,y-25,26,20,m.color);box(x-18,y-23,7,12,m.color);box(x+11,y-23,7,12,m.color);box(x-16,y-29,6,10,'#d5c6a9');box(x+10,y-29,6,10,'#d5c6a9');box(x-11,y-31,5,8,'#e5d8bb');box(x+6,y-31,5,8,'#e5d8bb');box(x-10,y-23,20,4,'#332b39');
+// Ogen met gloed, neus en tanden
+box(x-9,y-19,7,6,'#f6d66b');box(x+2,y-19,7,6,'#f6d66b');box(x-7,y-18,3,4,'#2b202c');box(x+4,y-18,3,4,'#2b202c');box(x-2,y-12,4,3,'#45313a');box(x-6,y-8,12,4,'#352630');box(x-4,y-7,3,3,'#eee0c4');box(x+2,y-7,3,3,'#eee0c4');
+// Rugplaat en littekens
+box(x-3,y-4,6,3,'#8c4c48');box(x-12,y-2,3,5,'#d29a75');box(x+9,y-2,3,5,'#d29a75');
+// Levensbalk
+box(x-16,y-39,32,6,'#111');box(x-15,y-38,30,4,'#702f39');box(x-15,y-38,30*Math.max(0,m.hp/m.max),4,'#9bdb72');
+}
 function background(){
 box(0,0,640,400,'#284e38');
 for(let y=0;y<400;y+=24){for(let x=0;x<640;x+=24){let tile=((x/24|0)*7+(y/24|0)*11)%5;box(x,y,24,24,tile===0?'#315d40':tile===1?'#2d563b':'#2b5239');if(tile===2){box(x+5,y+7,3,2,'#47734a');box(x+16,y+17,2,3,'#1f452f')}if(tile===3){box(x+9,y+5,3,3,'#6d8950');box(x+12,y+8,2,2,'#d0b86a')}if(tile===4){box(x+4,y+18,4,2,'#47734a');box(x+18,y+4,2,4,'#47734a')}}}
