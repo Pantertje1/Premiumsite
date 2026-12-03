@@ -53,11 +53,11 @@ const rooms=[
 {title:'De raadseltroon',emoji:'♟️',chapter:'RAADSEL 9 · DE RAADSELTROON',story:'De koning stelt een vraag die je goed moet lezen.',q:'Een boer heeft 17 schapen. Alle behalve 9 lopen weg. Hoeveel blijven er over?',a:['8','9','17','0'],correct:1,explain:'Alle behalve 9 lopen weg, dus er blijven precies 9 schapen over.',item:'♟️ Zwarte pion',xp:85},
 {title:'De tijdskamer',emoji:'⏳',chapter:'RAADSEL 10 · DE TIJDSKAMER',story:'De tijdmeester geeft je een laatste moeilijke puzzel.',q:'Je kijkt naar een getal. Vermenigvuldig het met 2, tel er 10 bij op, deel door 2 en trek het oorspronkelijke getal af. Wat blijft over?',a:['Het oorspronkelijke getal','5','10','0'],correct:1,explain:'Noem het getal x: (2x + 10) / 2 - x = x + 5 - x = 5.',item:'⏳ Tijdskristal',xp:100}
 ];
-let state={started:false,room:0,hearts:3,xp:0,coins:0,items:[],done:[],hintUsed:[],won:false,wave:1,monster:null,penaltySeconds:0,monstersLeft:0};
+let state={version:2,started:false,room:0,hearts:3,xp:0,coins:0,items:[],done:[],hintUsed:[],won:false,wave:1,monster:null,penaltySeconds:0,monstersLeft:0};
 let riddleStarted=Date.now(),timerHandle=null,solved=false;
 const $=id=>document.getElementById(id);
 function log(s){const p=document.createElement('p');p.textContent='› '+s;$('log').prepend(p)}
-function save(){try{localStorage.setItem('ravenburchtSave',JSON.stringify(state))}catch{}}
+function save(){try{state.version=2;localStorage.setItem('ravenburchtSave',JSON.stringify(state))}catch{}}
 function elapsed(){return Math.floor((Date.now()-riddleStarted)/1000)+state.penaltySeconds}
 function update(){
 $('hearts').textContent=state.hearts?Array(state.hearts).fill('♥').join(' '):'Geen levens';
@@ -70,6 +70,7 @@ $('inventory').innerHTML=state.items.length?state.items.map(x=>'<span class="ite
 $('map').innerHTML=['Poort','Bibliotheek','Keuken','Toren','Crypte','Schatkamer'].map((n,i)=>'<div class="room '+(i<state.done.length?'done ':'')+(i===state.room?'current':'')+'">'+(i<state.done.length?'✓ ':'')+n+'</div>').join('');
 }
 function renderRoom(){
+state.started=true;
 if(timerHandle)clearInterval(timerHandle);solved=false;state.penaltySeconds=0;riddleStarted=Date.now();
 const r=rooms[state.room];$('emoji').textContent=r.emoji;$('chapter').textContent=r.chapter;$('roomTitle').textContent=r.title;$('story').textContent=r.story;
 $('gameContent').innerHTML='<div class="eyebrow">RAADSEL · SNEL ANTWOORDEN = MEER MUNTEN</div><div class="riddle">'+r.q+'</div><div class="stat"><span>Jouw tijd</span><b id="riddleClock">0 sec</b></div><div class="answers">'+r.a.map((a,i)=>'<button data-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+a+'</button>').join('')+'</div><div class="feedback" id="feedback">Kies je antwoord!</div><button class="smallbtn" id="hint">💡 Geef me een hint</button>';
@@ -96,7 +97,7 @@ state.hintUsed.push(state.room);state.coins=Math.max(0,state.coins-2);$('feedbac
 }
 function startWave(){
 if(timerHandle)clearInterval(timerHandle);
-state.monstersLeft=state.wave+1;
+state.started=true;state.monstersLeft=state.wave+1;
 spawnMonster();
 }
 function spawnMonster(){
@@ -135,6 +136,6 @@ $('log').innerHTML='<p>Je staat voor de poort van Ravenburcht…</p>';renderRoom
 }
 $('start').onclick=()=>{state.started=true;log('Je avontuur begint! De eerste monsterwave komt eraan.');startWave()};
 $('reset').onclick=()=>{if(confirm('Wil je helemaal opnieuw beginnen?'))reset()};
-try{const old=JSON.parse(localStorage.getItem('ravenburchtSave')||'null');if(old&&old.started){state={...state,...old,wave:old.wave||1,penaltySeconds:old.penaltySeconds||0,monster:null};renderRoom()}else update()}catch{update()}
+try{const old=JSON.parse(localStorage.getItem('ravenburchtSave')||'null');if(old&&old.version===2&&old.started){state={...state,...old,wave:old.wave||1,penaltySeconds:old.penaltySeconds||0,monster:null};state.started=false;update();log('Je opgeslagen voortgang is geladen. Druk op Begin om de monsterwave te starten.')}else{localStorage.removeItem('ravenburchtSave');update()}}catch{update()}
 })();
 </script></body></html>
