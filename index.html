@@ -28,7 +28,7 @@ button:hover{color:#ffe45c;border-color:#ffe45c}button:disabled{opacity:.4}
 (()=> {
 const c=document.getElementById('screen'),g=c.getContext('2d'),$=id=>document.getElementById(id);
 g.imageSmoothingEnabled=false;
-const keys={};let mode='intro',world={x:355,y:250},hp=20,maxHp=20,lv=1,gold=0,steps=0,enemy=null,turn=0,bullets=[],soul={x:360,y:350},frame=0,dialogue='',choice=0,actCount=0,invul=0,ending=false,dodgeTimer=0,enemyDefeated=false;
+const keys={};let mode='intro',world={x:355,y:250},hp=20,maxHp=20,lv=1,gold=0,steps=0,enemy=null,turn=0,bullets=[],soul={x:360,y:350},frame=0,dialogue='',choice=0,actCount=0,invul=0,ending=false,dodgeTimer=0,enemyDefeated=false,ruinsEnemyDefeated=false;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function hud(){$('hp').textContent=hp+' / '+maxHp;$('lv').textContent=lv;$('gold').textContent=gold}
 function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -54,8 +54,8 @@ for(let i=0;i<8;i++){let x=40+i*90;rect(x,120,18,170,'#51445e');rect(x-8,112,34,
 rect(315,35,90,45,'#161322');rect(324,42,72,29,'#a78d72');text('OUDE RUÏNE',360,22,14,'#f3d9a1','center');
 rect(300,420,120,60,'#3b2d49');rect(310,430,100,50,'#67506b');
 }
-function drawWorld(){if($('area').textContent==='De oude ruïne')ruins();else forest();if(!enemyDefeated&&$('area').textContent!=='De oude ruïne')enemyArt(540,230);hero(world.x,world.y);text('WASD: LOPEN',14,25,12,'#d5d0b9');if($('area').textContent==='Het donkere woud')text('UITGANG ↑',360,52,13,'#ffe45c','center');else text('VERKEN DE RUÏNE',360,455,12,'#f3d9a1','center')}
-function beginBattle(){mode='menu';enemy={name:'FLOOF',hp:18,max:18,spared:false,mercy:0,turns:0};bullets=[];soul={x:360,y:350};turn=0;actCount=0;menu()}
+function drawWorld(){if($('area').textContent==='De oude ruïne')ruins();else forest();if($('area').textContent==='De oude ruïne'&&!ruinsEnemyDefeated)enemyArt(540,230);else if($('area').textContent!=='De oude ruïne'&&!enemyDefeated)enemyArt(540,230);hero(world.x,world.y);text('WASD: LOPEN',14,25,12,'#d5d0b9');if($('area').textContent==='Het donkere woud')text('UITGANG ↑',360,52,13,'#ffe45c','center');else text('VERKEN DE RUÏNE',360,455,12,'#f3d9a1','center')}
+function beginBattle(name='FLOOF'){mode='menu';enemy={name,hp:name==='RUÏNEWACHTER'?26:18,max:name==='RUÏNEWACHTER'?26:18,spared:false,mercy:0,turns:0};bullets=[];soul={x:360,y:350};turn=0;actCount=0;menu()}
 function menu(){mode='menu';overlay('FLOOF staat in de weg!','Een pluizig wezen springt nieuwsgierig voor je neus. Wat doe je?', '<button data-action="fight">⚔ FIGHT</button><button data-action="act">☺ ACT</button><button data-action="item">✚ ITEM</button><button data-action="mercy">♥ MERCY</button>');document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>action(b.dataset.action))}
 function say(title,msg,btn='Verder',fn=menu){mode='talk';overlay(title,msg,'<button id="continue">'+btn+' ▶</button>');$('continue').onclick=fn}
 function action(a){
@@ -65,8 +65,8 @@ if(a==='item'){if(hp>=maxHp){say('ITEM','Je rugzak is leeg. Je HP is al helemaal
 if(a==='mercy'){if(enemy.mercy>=100){win(true)}else say('MERCY','FLOOF is nog niet klaar om vrienden te worden. Probeer ACT!','Terug',enemyTurn)}
 }
 function enemyTurn(){mode='dodge';turn++;enemy.turns++;dodgeTimer=420;soul={x:360,y:350};bullets=[];let count=7+Math.min(4,turn);for(let i=0;i<count;i++){let side=i%2;bullets.push({x:side?660:-20,y:275+(i%5)*27,vx:side?-2.5:2.5,vy:(i%3-1)*.55,r:7})}hide();$('help').textContent='ONTWIJK! Beweeg je rode ziel met WASD of pijltjes. De aanval duurt ongeveer 7 seconden.';}
-function win(spared){mode='won';enemyDefeated=true;bullets=[];gold+=spared?12:6;steps++;if(spared){say('JE HEBT EEN VRIEND GEMAAKT!','FLOOF kwispelt vrolijk. Je krijgt 12 goud. Je hoeft niet altijd te vechten.','Verder',finishBattle)}else{say('GEWONNEN','FLOOF rent weg. Je krijgt 6 goud.','Verder',finishBattle)}}
-function finishBattle(){mode='world';world.x=355;world.y=250;enemy=null;enemyDefeated=true;bullets=[];hud();hide();$('help').textContent='FLOOF is verdwenen! Loop naar de gele UITGANG bovenaan in het midden van het pad.'}
+function win(spared){mode='won';if($('area').textContent==='De oude ruïne')ruinsEnemyDefeated=true;else enemyDefeated=true;bullets=[];gold+=spared?12:6;steps++;if(spared){say('JE HEBT EEN VRIEND GEMAAKT!','FLOOF kwispelt vrolijk. Je krijgt 12 goud. Je hoeft niet altijd te vechten.','Verder',finishBattle)}else{say('GEWONNEN','FLOOF rent weg. Je krijgt 6 goud.','Verder',finishBattle)}}
+function finishBattle(){mode='world';world.x=355;world.y=250;enemy=null;bullets=[];hud();hide();$('help').textContent='FLOOF is verdwenen! Loop naar de gele UITGANG bovenaan in het midden van het pad.'}
 function drawBattle(){
 rect(0,0,720,480,'#08080b');text('FLOOF',360,38,21,'#fff','center');text('HP '+enemy.hp+' / '+enemy.max,360,65,13,'#ddd','center');if(mode!=='won')enemyArt(360,150);
 rect(72,235,576,196,'#fff');rect(78,241,564,184,'#000');
@@ -74,7 +74,7 @@ if(mode==='menu'||mode==='talk'||mode==='won'){text('FLOOF kijkt je aan.',360,33
 if(mode==='dodge'){text('ONTWIJK DE AANVAL!',360,264,16,'#fff','center');for(const b of bullets){g.fillStyle='#fff';g.beginPath();g.arc(b.x,b.y,b.r,0,Math.PI*2);g.fill()}if(invul%8<4){rect(soul.x-6,soul.y-6,12,12,'#ff334d');rect(soul.x-2,soul.y-2,4,4,'#fff')}}
 text('❤️ '+hp+'/'+maxHp,82,462,14,'#ff6679');
 }
-function update(){frame++;if(mode==='world'){let dx=0,dy=0;if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;world.x=clamp(world.x+dx*3.2,20,700);world.y=clamp(world.y+dy*3.2,20,455);if(!enemyDefeated&&Math.hypot(world.x-540,world.y-230)<42)beginBattle();if($('area').textContent==='Het donkere woud'&&world.y<155&&world.x>270&&world.x<450){$('area').textContent='De oude ruïne';world.x=360;world.y=390;lv++;maxHp+=2;hp=maxHp;gold+=10;hud();mode='world';hide();$('help').textContent='Je bent door de uitgang gegaan! Je bent nu in de OUDE RUÏNE. Verken de nieuwe plek!';}}
+function update(){frame++;if(mode==='world'){let dx=0,dy=0;if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;world.x=clamp(world.x+dx*3.2,20,700);world.y=clamp(world.y+dy*3.2,20,455);if($('area').textContent==='De oude ruïne'&&!ruinsEnemyDefeated&&Math.hypot(world.x-540,world.y-230)<48)beginBattle('RUÏNEWACHTER');else if($('area').textContent!=='De oude ruïne'&&!enemyDefeated&&Math.hypot(world.x-540,world.y-230)<48)beginBattle('FLOOF');if($('area').textContent==='Het donkere woud'&&world.y<155&&world.x>270&&world.x<450){$('area').textContent='De oude ruïne';world.x=360;world.y=390;lv++;maxHp+=2;hp=maxHp;gold+=10;hud();mode='world';hide();$('help').textContent='Je bent door de uitgang gegaan! Je bent nu in de OUDE RUÏNE. Verken de nieuwe plek!';}}
 if(mode==='dodge'){let dx=0,dy=0;if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;soul.x=clamp(soul.x+dx*3.2,90,630);soul.y=clamp(soul.y+dy*3.2,250,416);dodgeTimer--;for(const b of bullets){b.x+=b.vx;b.y+=b.vy;if(Math.hypot(soul.x-b.x,soul.y-b.y)<13&&invul<=0){hp=Math.max(0,hp-2);invul=50;hud();if(hp<=0){hp=maxHp;hud();say('JE ZIEL HERSTELT','Je valt neer, maar je ziel brengt je terug. Je HP is hersteld.','Verder',enemyTurn);return}}}bullets=bullets.filter(b=>b.x>-35&&b.x<755);if(invul>0)invul--;if(dodgeTimer<=0){bullets=[];mode='menu';$('help').textContent='Kies je volgende actie.';say('JOUW BEURT','Je hebt de volledige aanval overleefd! Wat doe je nu?','Kies actie',menu)}}
 }
 function loop(){update();if(mode==='world')drawWorld();else if(enemy)drawBattle();else{rect(0,0,720,480,'#08080b');text('SOULBOUND',360,240,30,'#fff','center')}requestAnimationFrame(loop)}
