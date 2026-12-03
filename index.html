@@ -80,7 +80,7 @@ function answer(n){
 if(solved)return;const r=rooms[state.room],f=$('feedback');
 if(n===r.correct){
 solved=true;if(timerHandle)clearInterval(timerHandle);let seconds=elapsed(),reward=Math.max(5,30-Math.floor(seconds/2));
-state.done.push(state.room);state.xp+=r.xp;state.coins+=reward;state.items.push(r.item);
+state.done.push(state.room);state.wave++;state.xp+=r.xp;state.coins+=reward;state.items.push(r.item);
 f.textContent='✓ Goed! '+r.explain+' Tijd: '+seconds+' sec. Je verdient '+reward+' munten!';
 log('Raadsel opgelost in '+seconds+' sec: +'+reward+' munten en '+r.xp+' XP.');
 $('gameContent').querySelectorAll('[data-answer]').forEach(b=>b.disabled=true);$('hint').disabled=true;
