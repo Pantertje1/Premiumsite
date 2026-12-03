@@ -2,181 +2,77 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ravenburcht — Pixel RPG</title>
+<title>SOULBOUND — Een RPG-avontuur</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101522;color:#f5edcf;font-family:monospace;text-align:center;padding:18px}
-h1{color:#f4ce70;font-size:clamp(20px,4vw,32px);margin:5px 0 8px;text-shadow:3px 3px #633d36}.sub{color:#aab8a0;margin-bottom:14px}
-#hud{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px auto;max-width:900px}.stat{background:#202b38;border:3px solid #53634e;padding:9px 13px;box-shadow:3px 3px #080d15}
-#game{position:relative;width:min(900px,96vw);margin:auto;border:5px solid #a68b54;box-shadow:0 0 0 5px #342f35,0 12px 35px #0009;background:#172b24}
-canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
-#overlay{position:absolute;inset:0;background:#080d15df;display:flex;align-items:center;justify-content:center;padding:15px}
-#dialog{width:min(540px,100%);background:#202b38;border:4px solid #e4c36e;padding:18px;box-shadow:6px 6px #080d15}
-#dialog h2{color:#f4ce70;margin:0 0 12px}#dialog p{line-height:1.6}
-button{font: bold 15px monospace;color:#fff4d1;background:#76533e;border:3px solid #d6b66b;padding:10px 13px;margin:5px;cursor:pointer;box-shadow:3px 3px #080d15}button:hover{background:#956a4a}button:disabled{opacity:.5}
-#answers{display:grid;grid-template-columns:1fr 1fr;gap:6px}#answers button{margin:0}
-#help{color:#bac6ad;font-size:13px;margin:13px auto;line-height:1.7}
-#mobile{display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}#mobile button{min-width:48px}
-.hidden{display:none!important}
+*{box-sizing:border-box}body{margin:0;background:#08080d;color:#fff;font-family:monospace;text-align:center;padding:16px}
+h1{font-size:clamp(23px,5vw,38px);letter-spacing:4px;margin:6px;color:#fff;text-shadow:3px 3px #8d253e}.sub{color:#aaa;margin:0 0 14px}
+#hud{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:10px auto}.stat{border:2px solid #777;padding:7px 12px;background:#17171e}
+#game{position:relative;width:min(760px,96vw);margin:auto;border:4px solid #eee;background:#000;box-shadow:0 0 0 4px #444}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+#overlay{position:absolute;inset:0;background:#000e;display:flex;align-items:center;justify-content:center;padding:12px}
+#dialog{width:min(580px,100%);border:3px solid white;background:#08080d;padding:18px;text-align:left;min-height:180px}
+#dialog h2{margin:0 0 12px;text-align:center;font-size:22px}#dialog p{line-height:1.55}
+button{font: bold 16px monospace;color:#fff;background:#08080d;border:2px solid #fff;padding:9px 13px;margin:5px;cursor:pointer}
+button:hover{color:#ffe45c;border-color:#ffe45c}button:disabled{opacity:.4}
+#choices{display:flex;justify-content:space-around;flex-wrap:wrap;margin-top:12px}
+#help{color:#aaa;line-height:1.6;font-size:13px;margin:12px auto;max-width:760px}
+#mobile{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px}.hidden{display:none!important}
 </style></head>
 <body>
-<h1>⚔ HET GEHEIM VAN RAVENBURCHT</h1><div class="sub">EEN PIXEL RPG · VERSLA DE MONSTERS · ONTDEK HET GEHEIM</div>
-<div id="hud"><div class="stat">❤️ <b id="hp">5</b></div><div class="stat">🪙 <b id="coins">0</b></div><div class="stat">⭐ XP <b id="xp">0</b></div><div class="stat">🌊 WAVE <b id="wave">1</b></div><div class="stat">👹 OVER <b id="left">0</b></div></div>
-<div id="game"><canvas id="screen" width="960" height="600"></canvas>
-<div id="overlay"><div id="dialog"><h2>RAVENBURCHT</h2><p>Een duister bos vol monsters ligt voor je. Versla alle monsters in een wave. Daarna moet je een raadsel oplossen om verder te komen!</p><p><b>Besturing:</b> WASD of pijltjes om te lopen · SPATIE om aan te vallen.</p><button id="start">▶ START AVONTUUR</button></div></div></div>
-<div id="mobile"><button data-key="ArrowUp">▲</button><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button><button id="mobileAttack">⚔ AANVAL</button></div>
-<div id="help">Loop naar monsters toe en druk op SPATIE om aan te vallen. Wacht op je aanval-cooldown. Monsters heffen hun arm op vóór ze slaan en laden roze lasers op: ontwijk die! Op mobiel kun je de richtingsknoppen gebruiken.</div>
+<h1>SOULBOUND</h1><div class="sub">EEN RPG-AVONTUUR · KIES JE LOT</div>
+<div id="hud"><div class="stat">❤️ HP <b id="hp">20 / 20</b></div><div class="stat">⭐ LV <b id="lv">1</b></div><div class="stat">🪙 Goud <b id="gold">0</b></div><div class="stat">📍 <b id="area">Het donkere woud</b></div></div>
+<div id="game"><canvas id="screen" width="720" height="480"></canvas><div id="overlay"><div id="dialog"><h2>SOULBOUND</h2><p>Diep onder de grond ligt een vergeten wereld. Jij bent er per ongeluk terechtgekomen. Niet elk monster wil je pijn doen...</p><p><b>Besturing:</b> WASD / pijltjes. In gevechten beweeg je je rode ziel met WASD.</p><div style="text-align:center"><button id="start">▶ BEGIN HET AVONTUUR</button></div></div></div></div>
+<div id="mobile"><button data-key="ArrowUp">▲</button><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div>
+<div id="help">Verken het woud en loop tegen een wezen aan om een gevecht te starten. Kies ACT, FIGHT, ITEM of MERCY. Ontwijk aanvallen met je ziel!</div>
 <script>
-(()=>{
-const canvas=document.getElementById('screen'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
-ctx.imageSmoothingEnabled=false;ctx.setTransform(1.5,0,0,1.5,0,0);
-const riddles=[
-{q:'Wat heeft steden maar geen huizen, bossen maar geen bomen en water maar geen vissen?',a:['Een kaart','Een spiegel','Een klok','Een schoen'],c:0,why:'Een kaart toont steden, bossen en water.'},
-{q:'Een vader en zoon zijn samen 36 jaar. De vader is 30 jaar ouder. Hoe oud is de zoon?',a:['3 jaar','6 jaar','4 jaar','2 jaar'],c:0,why:'De zoon is 3 en de vader 33.'},
-{q:'Je hebt 9 munten. Eén is zwaarder. Wat is het minimum aantal wegingen op een balans?',a:['1','2','3','4'],c:1,why:'Weeg 3 tegen 3 en daarna maximaal 1 tegen 1.'},
-{q:'Een klok slaat 6 keer in 5 seconden. Hoe lang duurt 12 keer slaan?',a:['10 sec','11 sec','12 sec','15 sec'],c:1,why:'12 slagen hebben 11 tussenpozen.'},
-{q:'Ik ben een getal van twee cijfers. Mijn cijfers samen zijn 9. Draai je mij om, dan word ik 27 kleiner. Welk getal ben ik?',a:['36','45','54','63'],c:3,why:'63 omgedraaid is 36. Dat is precies 27 kleiner.'},
-{q:'Drie schakelaars staan buiten een kamer. Eén bedient een lamp binnen. Je mag één keer de kamer in. Hoe weet je welke schakelaar het is?',a:['Alle schakelaars tegelijk','Gebruik licht én warmte','Gok gewoon','Dat kan niet'],c:1,why:'Laat één lamp even aan, zet uit; voel welke lamp warm is. De brandende lamp hoort bij de andere.'}
-];
-let wave=1,hp=5,coins=0,xp=0,player={x:320,y:205,face:1,attack:0,attackCooldown:0,inv:0,moving:false,animTime:0},monsters=[],projectiles=[],keys={},phase='intro',riddleStart=0,penalty=0,riddleIndex=0,last=0,spawned=0;
-const rnd=(a,b)=>a+Math.random()*(b-a);
-function hud(){$('hp').textContent=hp;$('coins').textContent=coins;$('xp').textContent=xp;$('wave').textContent=wave;$('left').textContent=monsters.length}
-function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
-function drawTree(x,y){box(x+7,y+3,14,24,'#4b3027');box(x+9,y+3,4,22,'#795039');box(x-2,y-17,32,27,'#183d2d');box(x+2,y-25,25,17,'#28603b');box(x+7,y-31,15,12,'#397849');box(x+4,y-19,7,5,'#4c9250');box(x+19,y-12,7,6,'#43834a');box(x+3,y-5,6,5,'#4c9250');box(x+14,y-24,5,4,'#67a45b');box(x+11,y-13,5,4,'#173b2a')}
-function drawHero(x,y){
-// Wandel-, idle- en schadeanimatie
-let moving=player.moving,step=moving?Math.sin(player.animTime*.55):0,bob=moving?Math.abs(step)*2:Math.sin(player.animTime*.08)*.6;
-y+=bob;
-if(player.inv>0&&Math.floor(player.inv/4)%2===0)ctx.globalAlpha=.45;
-// Schaduw en cape
-ctx.fillStyle='#17251e99';ctx.beginPath();ctx.ellipse(x,y+18,16,5,0,0,Math.PI*2);ctx.fill();
-box(x-11,y-7,22,22,'#542f36');box(x-14,y-3,5,17,'#713e42');box(x+9,y-3,5,17,'#713e42');box(x-9,y+8,18,8,'#382b35');
-// Laarzen en broek
-box(x-10,y+8+step*3,8,11,'#28364a');box(x+2,y+8-step*3,8,11,'#28364a');box(x-11,y+15+step*3,9,5,'#5c392c');box(x+2,y+15-step*3,9,5,'#5c392c');box(x-11,y+17+step*3,9,2,'#c19a58');box(x+2,y+17-step*3,9,2,'#c19a58');
-// Tuniek met schouderstukken en riem
-box(x-12,y-8,24,20,'#235b82');box(x-15,y-5,6,13,'#b17c45');box(x+9,y-5,6,13,'#b17c45');box(x-10,y-7,20,16,'#347fa6');box(x-3,y-7,6,16,'#1d4b70');box(x-11,y+8,22,4,'#70472f');box(x-3,y+7,6,5,'#e1bd69');box(x-1,y-3,2,7,'#e7d29a');
-// Armen en handschoenen
-box(x-16,y-3-step*2,5,12,'#d59b70');box(x+11,y-3+step*2,5,12,'#d59b70');box(x-16,y+6-step*2,5,4,'#684632');box(x+11,y+6+step*2,5,4,'#684632');
-// Hoofd, haar en gezicht
-box(x-9,y-25,18,18,'#dca878');box(x-10,y-29,20,8,'#49302a');box(x-9,y-33,17,6,'#62402e');box(x-12,y-25,4,10,'#49302a');box(x+8,y-25,4,10,'#49302a');box(x-8,y-17,16,5,'#dca878');
-box(x-7,y-21,5,4,'#f3e7c7');box(x+2,y-21,5,4,'#f3e7c7');box(x-5,y-20,2,3,'#263448');box(x+4,y-20,2,3,'#263448');box(x-1,y-15,3,2,'#a86651');box(x-4,y-11,8,2,'#713d38');
-// Kleine gouden gesp en cape-embleem
-box(x-2,y-1,4,4,'#f0cf70');box(x-1,y-6,2,3,'#f6df9a');
-// Zwaardarm beweegt mee tijdens het lopen
-if(moving&&player.attack<=0){box(player.face===1?x+12:x-17,y-2+step*3,5,9,'#d59b70');box(player.face===1?x+12:x-17,y+5+step*3,5,4,'#684632')}
-if(player.attack>0){
-let swing=Math.sin((14-player.attack)/14*Math.PI);
-let sx=player.face===1?x+13:x-31;
-box(sx,y-8-swing*7,18,3,'#dce8e7');box(sx+ (player.face===1?14:0),y-11-swing*7,4,9,'#f4d36e');
-box(player.face===1?x+10:x-14,y-7,5,7,'#815333');box(player.face===1?x+12:x-16,y-9,3,3,'#d8b46b');
+(()=> {
+const c=document.getElementById('screen'),g=c.getContext('2d'),$=id=>document.getElementById(id);
+g.imageSmoothingEnabled=false;
+const keys={};let mode='intro',world={x:355,y:250},hp=20,maxHp=20,lv=1,gold=0,steps=0,enemy=null,turn=0,bullets=[],soul={x:360,y:350},frame=0,dialogue='',choice=0,actCount=0,invul=0,ending=false;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function hud(){$('hp').textContent=hp+' / '+maxHp;$('lv').textContent=lv;$('gold').textContent=gold}
+function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}
+function text(t,x,y,size=16,col='#fff',align='left'){g.fillStyle=col;g.font='bold '+size+'px monospace';g.textAlign=align;g.fillText(t,x,y);g.textAlign='left'}
+function overlay(title,body,buttons){$('dialog').innerHTML='<h2>'+title+'</h2><p>'+body+'</p><div id="choices">'+buttons+'</div>';$('overlay').classList.remove('hidden')}
+function hide(){ $('overlay').classList.add('hidden') }
+function forest(){
+rect(0,0,720,480,'#14251e');
+for(let y=0;y<480;y+=32)for(let x=0;x<720;x+=32){let n=((x/32|0)*7+(y/32|0)*13)%4;rect(x,y,32,32,n===0?'#193126':n===1?'#1b3529':'#172d23');if(n===2){rect(x+7,y+9,3,3,'#31543a');rect(x+23,y+24,3,3,'#31543a')}}
+rect(286,0,148,480,'#5a4936');rect(295,0,130,480,'#776348');
+for(let y=8;y<480;y+=42){rect(303,y,28,3,'#a28a62');rect(370,y+18,36,3,'#a28a62')}
+for(let i=0;i<18;i++){let x=(i*113+27)%720,y=(i*79+19)%480;if(x<275||x>445){rect(x,y,24,34,'#382c27');rect(x-12,y-26,48,38,'#183c2b');rect(x-5,y-37,34,24,'#24573a');rect(x+3,y-31,7,5,'#397b49')}}
+rect(326,65,68,34,'#312b39');rect(333,71,54,23,'#65546a');text('UITGANG',360,88,10,'#ddd','center');
 }
-ctx.globalAlpha=1;
+function hero(x,y){rect(x-9,y-12,18,22,'#d7a16f');rect(x-10,y-18,20,9,'#432b31');rect(x-9,y-4,18,15,'#9b334a');rect(x-8,y+10,7,7,'#ddd');rect(x+2,y+10,7,7,'#ddd');rect(x-5,y-7,3,3,'#111');rect(x+3,y-7,3,3,'#111')}
+function enemyArt(x,y){g.save();g.translate(x,y);g.fillStyle='#9c9bba';g.beginPath();g.ellipse(0,0,32,27,0,0,Math.PI*2);g.fill();rect(-24,-17,9,13,'#c7c5df');rect(15,-17,9,13,'#c7c5df');rect(-17,-5,9,8,'#fff');rect(8,-5,9,8,'#fff');rect(-13,-3,4,5,'#352d4d');rect(12,-3,4,5,'#352d4d');text('˘',0,17,20,'#51415c','center');g.restore()}
+function drawWorld(){forest();enemyArt(540,230);hero(world.x,world.y);text('WASD: LOPEN',14,25,12,'#d5d0b9')}
+function beginBattle(){mode='menu';enemy={name:'FLOOF',hp:18,max:18,spared:false,mercy:0,turns:0};bullets=[];soul={x:360,y:350};turn=0;actCount=0;menu()}
+function menu(){mode='menu';overlay('FLOOF staat in de weg!','Een pluizig wezen springt nieuwsgierig voor je neus. Wat doe je?', '<button data-action="fight">⚔ FIGHT</button><button data-action="act">☺ ACT</button><button data-action="item">✚ ITEM</button><button data-action="mercy">♥ MERCY</button>');document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>action(b.dataset.action))}
+function say(title,msg,btn='Verder',fn=menu){mode='talk';overlay(title,msg,'<button id="continue">'+btn+' ▶</button>');$('continue').onclick=fn}
+function action(a){
+if(a==='fight'){let damage=4+Math.floor(Math.random()*4)+lv;enemy.hp-=damage;if(enemy.hp<=0){enemy.hp=0;win(false);return}say('Je valt aan!','Je raakt FLOOF voor '+damage+' schade. FLOOF kijkt een beetje verdrietig...','Verder',enemyTurn);return}
+if(a==='act'){actCount++;enemy.mercy=Math.min(100,enemy.mercy+45);say('ACT — AAIEN','Je aait FLOOF voorzichtig. Zijn staart begint te kwispelen. MERCY-kans: '+enemy.mercy+'%.','Verder',enemyTurn);return}
+if(a==='item'){if(hp>=maxHp){say('ITEM','Je rugzak is leeg. Je HP is al helemaal vol!','Terug',menu);return}hp=Math.min(maxHp,hp+8);hud();say('ITEM — APPEL','Je eet een appel. Je herstelt 8 HP.','Verder',enemyTurn);return}
+if(a==='mercy'){if(enemy.mercy>=100){win(true)}else say('MERCY','FLOOF is nog niet klaar om vrienden te worden. Probeer ACT!','Terug',enemyTurn)}
 }
-function drawMonster(m){
-let x=m.x,y=m.y;
-const dark=m.dark,light=m.light,armor=m.armor;
-let wind=m.state==='windup'||m.state==='laserCharge',strike=m.state==='strike',recover=m.state==='recover';
-let armReach=strike?15:wind?-9:recover?-3:0;
-ctx.fillStyle='#101b18aa';ctx.beginPath();ctx.ellipse(x,y+20,22,7,0,0,Math.PI*2);ctx.fill();
-// Aura en stekels achter het lichaam
-box(x-18,y-25,5,18,dark);box(x+13,y-25,5,18,dark);box(x-14,y-36,5,11,light);box(x+9,y-36,5,11,light);
-// Poten, zware voeten en klauwen
-box(x-14,y+8,11,13,dark);box(x+3,y+8,11,13,dark);box(x-16,y+17,13,5,light);box(x+3,y+17,13,5,light);
-box(x-17,y+20,5,3,'#e6d9c0');box(x-9,y+20,4,3,'#e6d9c0');box(x+7,y+20,4,3,'#e6d9c0');box(x+14,y+20,5,3,'#e6d9c0');
-// Groot gespierd lijf en buik
-box(x-17,y-13,34,27,dark);box(x-14,y-15,28,27,m.color);box(x-10,y-9,20,19,light);box(x-7,y-5,14,13,'#c7b59a');box(x-3,y-3,6,9,'#8e796c');
-// Borstpantser met metalen randen
-box(x-12,y-8,24,12,armor);box(x-10,y-6,20,8,light);box(x-3,y-8,6,12,armor);box(x-1,y-7,2,9,'#f2d17b');box(x-13,y-11,6,5,'#c5a56d');box(x+7,y-11,6,5,'#c5a56d');
-// Armen, schouderplaten en scherpe klauwen
-box(x-23,y-12,9,20,dark);box(x+14,y-12,9,20,dark);box(x-25,y-14,11,9,armor);box(x+14,y-14,11,9,armor);
-box(x-23,y+5,8,7,light);box(x+15,y+5+armReach,8,7,light);box(x-25,y+10,4,5,'#e6d9c0');box(x-19,y+11,4,5,'#e6d9c0');box(x+15,y+11+armReach,4,5,'#e6d9c0');box(x+21,y+10+armReach,4,5,'#e6d9c0');
-if(wind){box(x+20,y-25,8,3,'#ffb45c');box(x+25,y-30,3,3,'#ff6b54')}
-if(strike){box(x+22,y+3,18,5,'#ff6b54');box(x+36,y-1,4,4,'#ffe08a')}
-if(m.state==='laserCharge'){box(x-5,y-7,10,7,'#ff5bda');box(x-8,y-10,16,3,'#ffd7fa');box(x-3,y-13,6,3,'#fff')}
-if(recover){box(x+10,y-4,7,5,'#d1a18a')}
-// Kop, oren, gehoornde helm
-box(x-15,y-34,30,23,dark);box(x-12,y-35,24,22,m.color);box(x-20,y-31,8,13,dark);box(x+12,y-31,8,13,dark);
-box(x-16,y-43,7,13,light);box(x+9,y-43,7,13,light);box(x-12,y-47,5,11,'#e8dec7');box(x+7,y-47,5,11,'#e8dec7');
-box(x-12,y-32,24,5,armor);box(x-5,y-35,10,5,'#d7b76c');
-// Ogen met gloed en dreigende bek
-box(x-10,y-27,7,7,'#ffe36d');box(x+3,y-27,7,7,'#ffe36d');box(x-8,y-26,3,5,'#211b29');box(x+5,y-26,3,5,'#211b29');
-box(x-3,y-19,6,4,dark);box(x-8,y-16,16,6,'#281e2a');box(x-6,y-15,4,4,'#f1e4c9');box(x+2,y-15,4,4,'#f1e4c9');box(x-2,y-11,4,2,'#9b514d');
-// Littekens en gloeiend merkteken
-box(x-17,y-4,3,9,'#d88b73');box(x+14,y-4,3,9,'#d88b73');box(x-2,y-1,4,4,'#f3d16f');
-// Levensbalk met duidelijke HP-waarde
-box(x-24,y-57,48,9,'#101018');box(x-22,y-55,44,5,'#702d39');box(x-22,y-55,44*Math.max(0,m.hp/m.max),5,'#a8e36e');
-ctx.fillStyle='#fff4d8';ctx.font='8px monospace';ctx.textAlign='center';ctx.fillText(m.hp+'/'+m.max,x,y-60);ctx.textAlign='start';
+function enemyTurn(){mode='dodge';turn++;enemy.turns++;soul={x:360,y:355};bullets=[];let count=5+Math.min(5,turn);for(let i=0;i<count;i++){let side=i%2;bullets.push({x:side?650:-20,y:290+(i%4)*22,vx:side?-2.1:2.1,vy:(i%3-1)*.45,r:7})}hide();$('help').textContent='ONTWIJK! Beweeg je rode ziel met WASD of pijltjes. Overleef de aanval!';}
+function win(spared){mode='won';bullets=[];gold+=spared?12:6;steps++;if(spared){say('JE HEBT EEN VRIEND GEMAAKT!','FLOOF kwispelt vrolijk. Je krijgt 12 goud. Je hoeft niet altijd te vechten.','Verder',finishBattle)}else{say('GEWONNEN','FLOOF rent weg. Je krijgt 6 goud.','Verder',finishBattle)}}
+function finishBattle(){mode='world';world.x=355;world.y=250;enemy=null;hud();hide();$('help').textContent='Loop verder door het donkere woud. Zoek de uitgang bovenaan!'}
+function drawBattle(){
+rect(0,0,720,480,'#08080b');text('FLOOF',360,38,21,'#fff','center');text('HP '+enemy.hp+' / '+enemy.max,360,65,13,'#ddd','center');enemyArt(360,150);
+rect(72,235,576,196,'#fff');rect(78,241,564,184,'#000');
+if(mode==='menu'||mode==='talk'||mode==='won'){text('FLOOF kijkt je aan.',360,330,16,'#fff','center');text('Kies wat je wilt doen.',360,360,13,'#aaa','center')}
+if(mode==='dodge'){text('ONTWIJK DE AANVAL!',360,264,16,'#fff','center');for(const b of bullets){g.fillStyle='#fff';g.beginPath();g.arc(b.x,b.y,b.r,0,Math.PI*2);g.fill()}if(invul%8<4){rect(soul.x-6,soul.y-6,12,12,'#ff334d');rect(soul.x-2,soul.y-2,4,4,'#fff')}}
+text('❤️ '+hp+'/'+maxHp,82,462,14,'#ff6679');
 }
-function background(){
-box(0,0,640,400,'#284e38');
-for(let y=0;y<400;y+=24){for(let x=0;x<640;x+=24){let tile=((x/24|0)*7+(y/24|0)*11)%5;box(x,y,24,24,tile===0?'#315d40':tile===1?'#2d563b':'#2b5239');if(tile===2){box(x+5,y+7,3,2,'#47734a');box(x+16,y+17,2,3,'#1f452f')}if(tile===3){box(x+9,y+5,3,3,'#6d8950');box(x+12,y+8,2,2,'#d0b86a')}if(tile===4){box(x+4,y+18,4,2,'#47734a');box(x+18,y+4,2,4,'#47734a')}}}
-// kronkelend oud stenen pad
-for(let i=0;i<22;i++){let x=235+Math.sin(i*.42)*48,y=i*19;box(x,y,26,17,'#746c58');box(x+2,y+2,21,12,'#89806a');box(x+5,y+4,5,2,'#a69a7c');box(x+17,y+10,4,2,'#615b4e')}
-// mos, bloemen en kleine rotsen
-for(let i=0;i<38;i++){let x=(i*83+19)%640,y=(i*47+31)%400;if(Math.abs(x-player.x)>25||Math.abs(y-player.y)>25){box(x,y,5,3,i%2?'#527b48':'#66854a');if(i%6===0){box(x+2,y-3,3,3,'#e2c76f');box(x+1,y-2,2,2,'#f5e4a0')}}}
-for(let i=0;i<20;i++){let x=(i*97+21)%640,y=(i*61+13)%400;if(Math.abs(x-player.x)>48||Math.abs(y-player.y)>48)drawTree(x,y)}
-box(0,0,640,5,'#172f25');box(0,395,640,5,'#172f25');
+function update(){frame++;if(mode==='world'){let dx=0,dy=0;if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;world.x=clamp(world.x+dx*2.7,20,700);world.y=clamp(world.y+dy*2.7,25,455);if(Math.hypot(world.x-540,world.y-230)<37)beginBattle();if(world.y<80&&world.x>315&&world.x<405){lv++;maxHp+=2;hp=maxHp;gold+=10;hud();world.y=410;world.x=360;say('NIEUWE PLEK','Je vindt een oud kampvuur. Je wordt sterker! LV stijgt naar '+lv+'. Je krijgt 10 goud.','Verder',()=>{mode='world';hide()})}}
+if(mode==='dodge'){let dx=0,dy=0;if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;soul.x=clamp(soul.x+dx*3.2,90,630);soul.y=clamp(soul.y+dy*3.2,250,416);for(const b of bullets){b.x+=b.vx;b.y+=b.vy;if(Math.hypot(soul.x-b.x,soul.y-b.y)<13&&invul<=0){hp=Math.max(0,hp-2);invul=50;hud();if(hp<=0){hp=maxHp;hud();say('JE ZIEL HERSTELT','Je valt neer, maar je ziel brengt je terug. Je HP is hersteld.','Verder',enemyTurn);return}}}bullets=bullets.filter(b=>b.x>-35&&b.x<755);if(invul>0)invul--;if(frame%210===0||turn>0&&bullets.length===0){mode='menu';$('help').textContent='Kies je volgende actie.';say('JOUW BEURT','Je hebt de aanval overleefd! Wat doe je nu?','Kies actie',menu)}}
 }
-function render(){
-background();
-monsters.slice().sort((a,b)=>a.y-b.y).forEach(drawMonster);
-for(const m of monsters){if(m.state==='laserCharge'){let a=m.aimAngle;ctx.save();ctx.globalAlpha=.22;ctx.strokeStyle='#ff4be8';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(m.laserX,m.laserY);ctx.lineTo(m.laserX+Math.cos(a)*720,m.laserY+Math.sin(a)*720);ctx.stroke();ctx.restore()}}for(const p of projectiles){if(!p.beam)continue;let ex=p.x+Math.cos(p.angle)*760,ey=p.y+Math.sin(p.angle)*760;ctx.save();ctx.lineCap='butt';ctx.globalAlpha=.28;ctx.strokeStyle='#ff20dc';ctx.lineWidth=p.width*2.8;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ex,ey);ctx.stroke();ctx.globalAlpha=.9;ctx.strokeStyle='#ff54ed';ctx.lineWidth=p.width;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ex,ey);ctx.stroke();ctx.globalAlpha=1;ctx.strokeStyle='#fff0ff';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ex,ey);ctx.stroke();ctx.restore();}
-drawHero(player.x,player.y);
-ctx.fillStyle='#f6e8bd';ctx.font='10px monospace';ctx.fillText('BOSARENA · WAVE '+wave,10,16);
-if(phase==='fight'){ctx.fillStyle='#14251caa';ctx.fillRect(8,365,180,25);ctx.fillStyle='#fff';ctx.fillText('SPATIE = AANVALLEN · ROOD = MONSTER SLAAT · ROZE = LASER',17,381)}
-}
-function spawnWave(){phase='fight';monsters=[];projectiles=[];let count=wave+1;for(let i=0;i<count;i++){let hpM=4+wave*2;let skins=[{color:'#8c5c43',dark:'#50333a',light:'#b87855',armor:'#d1a35e'},{color:'#6b668e',dark:'#39364f',light:'#9992bd',armor:'#b8b4cf'},{color:'#477b64',dark:'#244b3e',light:'#79a77a',armor:'#b3a46b'},{color:'#98614a',dark:'#56333a',light:'#d18a61',armor:'#d2b078'}];let skin=skins[i%skins.length];monsters.push({x:rnd(45,595),y:rnd(65,345),hp:hpM,max:hpM,speed:0.35+wave*.035,...skin,state:'idle',stateTimer:0,cooldown:rnd(180,260),didHit:false,hit:0})}hud();$('overlay').classList.add('hidden')}
-function attack(){
-if(phase!=='fight'||player.attackCooldown>0)return;
-player.attack=14;player.attackCooldown=34;
-let target=null,best=57;
-for(const m of monsters){let dx=m.x-player.x,dy=m.y-player.y,d=Math.hypot(dx,dy);if(d<best&&dx*player.face>-12){best=d;target=m}}
-if(target){target.hp--;target.hit=8;if(target.hp<=0){coins+=5+wave*3;xp+=10+wave*2;monsters=monsters.filter(m=>m!==target)}hud();if(monsters.length===0)startRiddle()}
-}
-function startRiddle(){phase='riddle';riddleStart=Date.now();penalty=0;let r=riddles[Math.min(riddleIndex,riddles.length-1)];$('dialog').innerHTML='<h2>🏆 WAVE '+wave+' VERSLAGEN!</h2><p>Je hebt alle monsters verslagen. Tijd voor het raadsel:</p><p><b>'+r.q+'</b></p><div id="answers">'+r.a.map((a,i)=>'<button data-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+a+'</button>').join('')+'</div><p id="riddleInfo">⏱ Tijd: 0 sec · Fout antwoord = +10 sec</p>';$('overlay').classList.remove('hidden');$('dialog').querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>answer(+b.dataset.answer))}
-function answer(n){if(phase!=='riddle')return;let r=riddles[Math.min(riddleIndex,riddles.length-1)];if(n!==r.c){penalty+=10;$('riddleInfo').textContent='❌ Fout! +10 seconden straftijd. Tijd: '+Math.floor((Date.now()-riddleStart)/1000+penalty)+' sec';return}let sec=Math.floor((Date.now()-riddleStart)/1000+penalty),reward=Math.max(5,35-sec);coins+=reward;xp+=20+wave*5;riddleIndex++;phase='between';$('dialog').innerHTML='<h2>🧩 GOED GERADEN!</h2><p>'+r.why+'</p><p>Je krijgt <b>'+reward+' munten</b> en '+(20+wave*5)+' XP.</p><p>De volgende wave wordt sterker en heeft meer monsters.</p><button id="next">▶ START WAVE '+(wave+1)+'</button>';$('next').onclick=()=>{wave++;player.x=320;player.y=205;spawnWave()};hud()}
-function update(dt){
-if(phase!=='fight')return;
-let dx=0,dy=0;
-if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;
-if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;
-player.moving=!!(dx||dy);if(player.moving)player.animTime+=dt;
-if(dx||dy){let l=Math.hypot(dx,dy);player.x=Math.max(18,Math.min(622,player.x+dx/l*2.5*dt));player.y=Math.max(28,Math.min(375,player.y+dy/l*2.5*dt));player.face=dx<0?-1:dx>0?1:player.face}
-player.attack=Math.max(0,player.attack-dt);
-player.attackCooldown=Math.max(0,player.attackCooldown-dt);
-player.inv=Math.max(0,player.inv-dt);
-for(const m of monsters){
-let dxp=player.x-m.x,dyp=player.y-m.y,d=Math.hypot(dxp,dyp)||1;
-m.cooldown=Math.max(0,m.cooldown-dt);m.stateTimer=Math.max(0,m.stateTimer-dt);m.hit=Math.max(0,m.hit-dt);
-if(m.state==='idle'){
-if(d>34){m.x+=dxp/d*m.speed*dt;m.y+=dyp/d*m.speed*dt}
-if(d<52&&m.cooldown<=0){m.state='windup';m.stateTimer=25;m.didHit=false}else if(d>=52&&d<270&&m.cooldown<=0){m.state='laserCharge';m.stateTimer=30;m.aimAngle=Math.atan2(player.y-m.y,player.x-m.x);m.laserX=m.x;m.laserY=m.y-18}
-}else if(m.state==='laserCharge'){
-if(m.stateTimer<=0){projectiles.push({x:m.laserX,y:m.laserY,angle:m.aimAngle,life:34,width:25,beam:true});m.state='recover';m.stateTimer=38;m.cooldown=280+wave*14}
-}else if(m.state==='windup'){
-if(m.stateTimer<=0){m.state='strike';m.stateTimer=10}
-}else if(m.state==='strike'){
-if(!m.didHit){
-m.didHit=true;
-let hitDistance=Math.hypot(player.x-m.x,player.y-m.y);
-if(hitDistance<48&&player.inv<=0){
-hp--;player.inv=48;
-if(hp<=0){hp=5;coins=Math.max(0,coins-10);player.x=320;player.y=205;monsters.forEach(other=>{other.x=rnd(40,600);other.y=rnd(40,360);other.state='idle';other.cooldown=150})}
-hud();
-}
-}
-if(m.stateTimer<=0){m.state='recover';m.stateTimer=24;m.cooldown=240+wave*12}
-}else if(m.state==='recover'){
-if(m.stateTimer<=0)m.state='idle';
-}
-}
-for(let i=projectiles.length-1;i>=0;i--){let p=projectiles[i];p.life-=dt;if(p.life<=0){projectiles.splice(i,1);continue}let dx=Math.cos(p.angle),dy=Math.sin(p.angle),rx=player.x-p.x,ry=player.y-p.y,along=rx*dx+ry*dy,side=Math.abs(rx*dy-ry*dx);if(along>0&&along<760&&side<p.width/2+9&&player.inv<=0){hp--;player.inv=48;if(hp<=0){hp=5;coins=Math.max(0,coins-10);player.x=320;player.y=205;monsters.forEach(other=>{other.x=rnd(40,600);other.y=rnd(40,360);other.state='idle';other.cooldown=150})}hud()}}
-}
-function loop(t){let dt=Math.min(2,(t-last)/16.67||1);last=t;update(dt);render();if(phase==='riddle')$('riddleInfo').textContent='⏱ Tijd: '+Math.floor((Date.now()-riddleStart)/1000+penalty)+' sec · Fout antwoord = +10 sec';requestAnimationFrame(loop)}
-$('start').onclick=()=>{wave=1;hp=5;coins=0;xp=0;riddleIndex=0;player.x=320;player.y=205;spawnWave()};
-document.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.key===' '||e.key==='Enter')attack()});
+function loop(){update();if(mode==='world')drawWorld();else if(enemy)drawBattle();else{rect(0,0,720,480,'#08080b');text('SOULBOUND',360,240,30,'#fff','center')}requestAnimationFrame(loop)}
+$('start').onclick=()=>{mode='world';hide();$('help').textContent='Loop naar FLOOF (het paarse wezen) en ontdek wat er gebeurt.';hud()};
+document.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true});
 document.addEventListener('keyup',e=>keys[e.key]=false);
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-$('mobileAttack').onclick=attack;
-render();requestAnimationFrame(loop);
+hud();loop();
 })();
 </script></body></html>
