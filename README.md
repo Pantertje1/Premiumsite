@@ -1,16 +1,16 @@
 # Het Geheim van Ravenburcht
 
-Een speelbaar RPG-raadselavontuur in HTML, CSS en JavaScript. Verken een mysterieus kasteel, los vijf raadsels op, verzamel voorwerpen en ontdek de schatkamer.
+Een speelbaar RPG-raadselavontuur. Los raadsels op tegen de klok en vecht daarna tegen steeds sterkere monsterwaves.
 
 ## Spelen
 
-Open `index.html` in je browser, of schakel GitHub Pages in via **Settings → Pages → Deploy from a branch → main → /(root) → Save**. Daarna wordt de game beschikbaar op `https://pantertje1.github.io/Premiumsite/` zodra GitHub Pages klaar is.
+Open `index.html` in je browser, of schakel GitHub Pages in via **Settings → Pages → Deploy from a branch → main → /(root) → Save**. Zodra GitHub Pages klaar is, staat de game op `https://pantertje1.github.io/Premiumsite/`.
 
-## Besturing
+## Hoe werkt het?
 
-- Klik op een antwoord om een raadsel op te lossen.
-- Klik op **Geef me een hint** als je vastzit (kost 2 munten).
-- Je hebt 3 levens. Bij een fout antwoord verlies je 1 leven.
-- Los alle vijf kamers op om de schatkamer te bereiken.
-
-Je voortgang wordt automatisch lokaal in je browser opgeslagen.
+- Los elk raadsel zo snel mogelijk op: hoe sneller je bent, hoe meer munten je krijgt.
+- Een fout antwoord voegt 10 seconden straftijd toe.
+- Na elk raadsel verschijnt een monster. Klik op **Val aan** om het te verslaan.
+- Elk monster geeft munten; monsters krijgen per wave meer HP en doen meer schade.
+- Na vijf kamers kun je doorgaan met eindeloze monsterwaves.
+- Je voortgang wordt automatisch lokaal in je browser opgeslagen.
