@@ -24,7 +24,7 @@ button{font: bold 15px monospace;color:#fff4d1;background:#76533e;border:3px sol
 <div id="game"><canvas id="screen" width="960" height="600"></canvas>
 <div id="overlay"><div id="dialog"><h2>RAVENBURCHT</h2><p>Een duister bos vol monsters ligt voor je. Versla alle monsters in een wave. Daarna moet je een raadsel oplossen om verder te komen!</p><p><b>Besturing:</b> WASD of pijltjes om te lopen · SPATIE om aan te vallen.</p><button id="start">▶ START AVONTUUR</button></div></div></div>
 <div id="mobile"><button data-key="ArrowUp">▲</button><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button><button id="mobileAttack">⚔ AANVAL</button></div>
-<div id="help">Loop naar monsters toe en druk op SPATIE om aan te vallen. Wacht op je aanval-cooldown. Monsters heffen hun arm op vóór ze slaan: loop dan weg! Op mobiel kun je de richtingsknoppen gebruiken.</div>
+<div id="help">Loop naar monsters toe en druk op SPATIE om aan te vallen. Wacht op je aanval-cooldown. Monsters heffen hun arm op vóór ze slaan en laden roze lasers op: ontwijk die! Op mobiel kun je de richtingsknoppen gebruiken.</div>
 <script>
 (()=>{
 const canvas=document.getElementById('screen'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
@@ -37,7 +37,7 @@ const riddles=[
 {q:'Ik ben een getal van twee cijfers. Mijn cijfers samen zijn 9. Draai je mij om, dan word ik 27 kleiner. Welk getal ben ik?',a:['36','45','54','63'],c:3,why:'63 omgedraaid is 36. Dat is precies 27 kleiner.'},
 {q:'Drie schakelaars staan buiten een kamer. Eén bedient een lamp binnen. Je mag één keer de kamer in. Hoe weet je welke schakelaar het is?',a:['Alle schakelaars tegelijk','Gebruik licht én warmte','Gok gewoon','Dat kan niet'],c:1,why:'Laat één lamp even aan, zet uit; voel welke lamp warm is. De brandende lamp hoort bij de andere.'}
 ];
-let wave=1,hp=5,coins=0,xp=0,player={x:320,y:205,face:1,attack:0,attackCooldown:0,inv:0,moving:false,animTime:0},monsters=[],keys={},phase='intro',riddleStart=0,penalty=0,riddleIndex=0,last=0,spawned=0;
+let wave=1,hp=5,coins=0,xp=0,player={x:320,y:205,face:1,attack:0,attackCooldown:0,inv:0,moving:false,animTime:0},monsters=[],projectiles=[],keys={},phase='intro',riddleStart=0,penalty=0,riddleIndex=0,last=0,spawned=0;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function hud(){$('hp').textContent=hp;$('coins').textContent=coins;$('xp').textContent=xp;$('wave').textContent=wave;$('left').textContent=monsters.length}
 function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -74,7 +74,7 @@ ctx.globalAlpha=1;
 function drawMonster(m){
 let x=m.x,y=m.y;
 const dark=m.dark,light=m.light,armor=m.armor;
-let wind=m.state==='windup',strike=m.state==='strike',recover=m.state==='recover';
+let wind=m.state==='windup'||m.state==='laserCharge',strike=m.state==='strike',recover=m.state==='recover';
 let armReach=strike?15:wind?-9:recover?-3:0;
 ctx.fillStyle='#101b18aa';ctx.beginPath();ctx.ellipse(x,y+20,22,7,0,0,Math.PI*2);ctx.fill();
 // Aura en stekels achter het lichaam
@@ -90,7 +90,7 @@ box(x-12,y-8,24,12,armor);box(x-10,y-6,20,8,light);box(x-3,y-8,6,12,armor);box(x
 box(x-23,y-12,9,20,dark);box(x+14,y-12,9,20,dark);box(x-25,y-14,11,9,armor);box(x+14,y-14,11,9,armor);
 box(x-23,y+5,8,7,light);box(x+15,y+5+armReach,8,7,light);box(x-25,y+10,4,5,'#e6d9c0');box(x-19,y+11,4,5,'#e6d9c0');box(x+15,y+11+armReach,4,5,'#e6d9c0');box(x+21,y+10+armReach,4,5,'#e6d9c0');
 if(wind){box(x+20,y-25,8,3,'#ffb45c');box(x+25,y-30,3,3,'#ff6b54')}
-if(strike){box(x+22,y+3,18,5,'#ff6b54');box(x+36,y-1,4,4,'#ffe08a')}
+if(strike){box(x+22,y+3,18,5,'#ff6b54');box(x+36,y-1,4,4,'#ffe08a')}\nif(m.state==='laserCharge'){box(x-5,y-7,10,7,'#ff5bda');box(x-8,y-10,16,3,'#ffd7fa');box(x-3,y-13,6,3,'#fff')}
 if(recover){box(x+10,y-4,7,5,'#d1a18a')}
 // Kop, oren, gehoornde helm
 box(x-15,y-34,30,23,dark);box(x-12,y-35,24,22,m.color);box(x-20,y-31,8,13,dark);box(x+12,y-31,8,13,dark);
@@ -118,11 +118,11 @@ box(0,0,640,5,'#172f25');box(0,395,640,5,'#172f25');
 function render(){
 background();
 monsters.slice().sort((a,b)=>a.y-b.y).forEach(drawMonster);
-drawHero(player.x,player.y);
+for(const p of projectiles){ctx.save();ctx.globalAlpha=.35;ctx.strokeStyle='#ff3de8';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(p.x-p.vx*4,p.y-p.vy*4);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.globalAlpha=1;ctx.strokeStyle='#ffeaff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(p.x-p.vx*4,p.y-p.vy*4);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore();box(p.x-3,p.y-3,6,6,'#ff5be7')}\ndrawHero(player.x,player.y);
 ctx.fillStyle='#f6e8bd';ctx.font='10px monospace';ctx.fillText('BOSARENA · WAVE '+wave,10,16);
-if(phase==='fight'){ctx.fillStyle='#14251caa';ctx.fillRect(8,365,180,25);ctx.fillStyle='#fff';ctx.fillText('SPATIE = AANVALLEN · ROOD = MONSTER SLAAT',17,381)}
+if(phase==='fight'){ctx.fillStyle='#14251caa';ctx.fillRect(8,365,180,25);ctx.fillStyle='#fff';ctx.fillText('SPATIE = AANVALLEN · ROOD = MONSTER SLAAT · ROZE = LASER',17,381)}
 }
-function spawnWave(){phase='fight';monsters=[];let count=wave+1;for(let i=0;i<count;i++){let hpM=4+wave*2;let skins=[{color:'#8c5c43',dark:'#50333a',light:'#b87855',armor:'#d1a35e'},{color:'#6b668e',dark:'#39364f',light:'#9992bd',armor:'#b8b4cf'},{color:'#477b64',dark:'#244b3e',light:'#79a77a',armor:'#b3a46b'},{color:'#98614a',dark:'#56333a',light:'#d18a61',armor:'#d2b078'}];let skin=skins[i%skins.length];monsters.push({x:rnd(45,595),y:rnd(65,345),hp:hpM,max:hpM,speed:0.35+wave*.035,...skin,state:'idle',stateTimer:0,cooldown:rnd(25,65),didHit:false,hit:0})}hud();$('overlay').classList.add('hidden')}
+function spawnWave(){phase='fight';monsters=[];projectiles=[];let count=wave+1;for(let i=0;i<count;i++){let hpM=4+wave*2;let skins=[{color:'#8c5c43',dark:'#50333a',light:'#b87855',armor:'#d1a35e'},{color:'#6b668e',dark:'#39364f',light:'#9992bd',armor:'#b8b4cf'},{color:'#477b64',dark:'#244b3e',light:'#79a77a',armor:'#b3a46b'},{color:'#98614a',dark:'#56333a',light:'#d18a61',armor:'#d2b078'}];let skin=skins[i%skins.length];monsters.push({x:rnd(45,595),y:rnd(65,345),hp:hpM,max:hpM,speed:0.35+wave*.035,...skin,state:'idle',stateTimer:0,cooldown:rnd(100,170),didHit:false,hit:0})}hud();$('overlay').classList.add('hidden')}
 function attack(){
 if(phase!=='fight'||player.attackCooldown>0)return;
 player.attack=14;player.attackCooldown=34;
@@ -147,7 +147,9 @@ let dxp=player.x-m.x,dyp=player.y-m.y,d=Math.hypot(dxp,dyp)||1;
 m.cooldown=Math.max(0,m.cooldown-dt);m.stateTimer=Math.max(0,m.stateTimer-dt);m.hit=Math.max(0,m.hit-dt);
 if(m.state==='idle'){
 if(d>34){m.x+=dxp/d*m.speed*dt;m.y+=dyp/d*m.speed*dt}
-if(d<52&&m.cooldown<=0){m.state='windup';m.stateTimer=25;m.didHit=false}
+if(d<52&&m.cooldown<=0){m.state='windup';m.stateTimer=25;m.didHit=false}else if(d>=52&&d<270&&m.cooldown<=0){m.state='laserCharge';m.stateTimer=42}
+}else if(m.state==='laserCharge'){
+if(m.stateTimer<=0){let aim=Math.atan2(player.y-m.y,player.x-m.x),speed=3.1+wave*.07;projectiles.push({x:m.x,y:m.y-18,vx:Math.cos(aim)*speed,vy:Math.sin(aim)*speed,life:110});m.state='recover';m.stateTimer=28;m.cooldown=240+wave*12}
 }else if(m.state==='windup'){
 if(m.stateTimer<=0){m.state='strike';m.stateTimer=10}
 }else if(m.state==='strike'){
@@ -160,11 +162,12 @@ if(hp<=0){hp=5;coins=Math.max(0,coins-10);player.x=320;player.y=205;monsters.for
 hud();
 }
 }
-if(m.stateTimer<=0){m.state='recover';m.stateTimer=24;m.cooldown=110+wave*5}
+if(m.stateTimer<=0){m.state='recover';m.stateTimer=24;m.cooldown=240+wave*12}
 }else if(m.state==='recover'){
 if(m.stateTimer<=0)m.state='idle';
 }
 }
+for(let i=projectiles.length-1;i>=0;i--){let p=projectiles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0||p.x<0||p.x>640||p.y<0||p.y>400){projectiles.splice(i,1);continue}if(Math.hypot(player.x-p.x,player.y- p.y)<17&&player.inv<=0){hp--;player.inv=48;projectiles.splice(i,1);if(hp<=0){hp=5;coins=Math.max(0,coins-10);player.x=320;player.y=205;monsters.forEach(other=>{other.x=rnd(40,600);other.y=rnd(40,360);other.state='idle';other.cooldown=120})}hud()}}
 }
 function loop(t){let dt=Math.min(2,(t-last)/16.67||1);last=t;update(dt);render();if(phase==='riddle')$('riddleInfo').textContent='⏱ Tijd: '+Math.floor((Date.now()-riddleStart)/1000+penalty)+' sec · Fout antwoord = +10 sec';requestAnimationFrame(loop)}
 $('start').onclick=()=>{wave=1;hp=5;coins=0;xp=0;riddleIndex=0;player.x=320;player.y=205;spawnWave()};
