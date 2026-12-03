@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Legends of the Lost Kingdom</title>
+<style>
+:root{--gold:#f4c76b;--panel:#172131;--line:#52627b;--ink:#f4f0df}
+*{box-sizing:border-box}body{margin:0;background:#101722;color:var(--ink);font:16px system-ui,Segoe UI,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:#141e2d;border-bottom:1px solid #35445a;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(18px,3vw,26px);margin:0;color:var(--gold);letter-spacing:1px}.sub{color:#aab8ca;font-size:12px}
+main{max-width:1120px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px}
+.gamebox,.panel{background:var(--panel);border:1px solid #34445a;border-radius:12px;overflow:hidden;box-shadow:0 12px 30px #0005}
+canvas{display:block;width:100%;height:auto;background:#243b31;image-rendering:pixelated}
+.hud{display:flex;gap:8px;flex-wrap:wrap;padding:10px;background:#111a27;border-top:1px solid #34445a}
+.pill{background:#263449;border:1px solid #43546d;border-radius:20px;padding:5px 10px;font-size:13px}
+.side{display:flex;flex-direction:column;gap:12px}.panel{padding:13px}.panel h2{font-size:15px;color:var(--gold);margin:0 0 9px}
+.stat{display:flex;justify-content:space-between;margin:6px 0;font-size:14px}.bar{height:10px;background:#39465a;border-radius:8px;overflow:hidden;margin:5px 0 9px}.fill{height:100%;width:100%;background:#df5962;transition:width .15s}.xp{background:#68b5e8}
+button{border:1px solid #7d693f;background:#493a27;color:#ffe4a3;border-radius:8px;padding:9px 11px;font-weight:650;cursor:pointer}button:hover{background:#66502f}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.log{height:145px;overflow:auto;font-size:12px;line-height:1.5;color:#c7d2df}.log p{margin:0 0 5px}
+.help{font-size:12px;color:#aab8ca;line-height:1.55}.quest{font-size:13px;line-height:1.45}
+.touch{display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,42px);gap:4px;justify-content:center;padding:10px;background:#111a27}.touch button{padding:3px}
+footer{text-align:center;color:#8392a6;font-size:11px;padding:5px 12px 18px}
+@media(max-width:780px){main{grid-template-columns:1fr;padding:9px}.side{display:grid;grid-template-columns:1fr 1fr}.side .wide{grid-column:1/-1}.touch{display:grid}}
+@media(max-width:430px){.side{grid-template-columns:1fr}.side .wide{grid-column:auto}}
+</style></head>
+<body>
+<header><div><h1>⚔ LEGENDS OF THE LOST KINGDOM</h1><div class="sub">Een klein avontuur… een groot lot.</div></div><div class="sub">AUTOSAVE · Browser RPG</div></header>
+<main><section class="gamebox"><canvas id="game" width="720" height="480" aria-label="RPG speelveld"></canvas>
+<div class="hud"><span class="pill" id="place">🌲 Fluisterwoud</span><span class="pill" id="level">Level 1</span><span class="pill" id="gold">🪙 0 goud</span><span class="pill" id="weapon">🗡 Houten zwaard</span></div>
+<div class="touch"><span></span><button data-key="ArrowUp">▲</button><span></span><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div></section>
+<aside class="side">
+<section class="panel"><h2>🧙 JOUW HELD</h2><div class="stat"><span>Gezondheid</span><b id="hptext">100 / 100</b></div><div class="bar"><div class="fill" id="hpbar"></div></div><div class="stat"><span>Ervaring</span><b id="xptext">0 / 30 XP</b></div><div class="bar"><div class="fill xp" id="xpbar" style="width:0%"></div></div><div class="stat"><span>Aanval</span><b id="attack">10</b></div><div class="stat"><span>Verdediging</span><b id="defense">0</b></div></section>
+<section class="panel"><h2>📜 HOOFDOPDRACHT</h2><div class="quest" id="quest">Versla 3 slijmmonsters in het Fluisterwoud. De poort naar de ruïne wacht…</div><p class="sub" id="progress">Slijm verslagen: 0 / 3</p></section>
+<section class="panel"><h2>🎒 UITRUSTING & WINKEL</h2><div class="actions"><button id="potion">🧪 Drankje (15g)</button><button id="sword">⚔ Zwaard (40g)</button><button id="armor">🛡 Harnas (35g)</button><button id="save">💾 Opslaan</button></div><p class="help">Drankje herstelt 40 HP. Betere uitrusting maakt gevechten makkelijker.</p></section>
+<section class="panel wide"><h2>📖 AVONTURENLOG</h2><div class="log" id="log"><p>Welkom, held! Verken het bos en versla slijmmonsters.</p></div><p class="help">Bewegen: WASD / pijltjestoetsen · Aanvallen: SPATIE · Praat/open: E · Terugzetten: R</p></section>
+</aside></main><footer>Tip: loop naar een monster en druk op SPATIE. Zoek de gouden poort nadat je 3 slijmen hebt verslagen.</footer>
+<script>
+(()=>{
+const c=document.getElementById('game'),ctx=c.getContext('2d'),T=40,COLS=18,ROWS=12;
+const ui=id=>document.getElementById(id);
+let saved;try{saved=JSON.parse(localStorage.getItem('lostKingdomSave')||'null')}catch{}
+const fresh=()=>({x:3,y:5,hp:100,maxHp:100,xp:0,level:1,gold:10,kills:0,weapon:0,armor:0,potions:1,boss:false,zone:0});
+let p=saved||fresh(),enemies=[],keys={},lastAttack=0,toast='',toastUntil=0,won=false;
+const obstacles=new Set();function blocked(x,y){return x<0||y<0||x>=COLS||y>=ROWS||obstacles.has(x+','+y)}
+function log(s){let el=ui('log'),q=document.createElement('p');q.textContent='› '+s;el.prepend(q);while(el.children.length>24)el.lastChild.remove()}
+function save(){localStorage.setItem('lostKingdomSave',JSON.stringify(p));log('Voortgang opgeslagen!')}
+function say(s){toast=s;toastUntil=Date.now()+2200;log(s)}
+function stats(){return {atk:10+p.weapon*8+(p.level-1)*2,def:p.armor*5}}
+function spawn(){enemies=[];let count=p.zone===0?5:4;for(let i=0;i<count;i++){let x,y,tries=0;do{x=7+Math.floor(Math.random()*10);y=1+Math.floor(Math.random()*10);tries++}while((blocked(x,y)||Math.abs(x-p.x)+Math.abs(y-p.y)<4)&&tries<80);enemies.push({x,y,hp:p.zone?48:24,max:p.zone?48:24,kind:p.zone?'wraith':'slime',alive:true,cd:0})}
+ if(p.zone===1&&!p.boss)enemies.push({x:15,y:5,hp:130,max:130,kind:'boss',alive:true,cd:0})}
+function map(){obstacles.clear();for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(x===0||y===0||x===COLS-1||y===ROWS-1)obstacles.add(x+','+y);
+ // trees and rocks leave paths open
+ for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++){if((x*13+y*7)%19===0&&!(x<6&&y>2&&y<9))obstacles.add(x+','+y)}
+}
+map();if(!saved)spawn();else spawn();
+function tile(x,y){let v=(x*31+y*17)%7;ctx.fillStyle=p.zone?(v<3?'#39394a':'#46465a'):(v<3?'#31583d':'#376342');ctx.fillRect(x*T,y*T,T,T);ctx.strokeStyle='#ffffff08';ctx.strokeRect(x*T,y*T,T,T);
+if(obstacles.has(x+','+y)){ctx.fillStyle=p.zone?'#292c3d':'#21442f';ctx.fillRect(x*T+5,y*T+5,30,30);ctx.fillStyle=p.zone?'#69617a':'#47744b';ctx.fillRect(x*T+9,y*T+4,22,18);ctx.fillStyle='#192d24';ctx.fillRect(x*T+14,y*T+22,12,12)}
+}
+function drawChar(x,y,color,hat){let xx=x*T+20,yy=y*T+20;ctx.fillStyle='#0005';ctx.fillRect(xx-10,yy+11,20,5);ctx.fillStyle=color;ctx.fillRect(xx-9,yy-7,18,20);ctx.fillStyle='#efc49a';ctx.fillRect(xx-7,yy-16,14,12);ctx.fillStyle=hat;ctx.fillRect(xx-9,yy-19,18,5);ctx.fillStyle='#222';ctx.fillRect(xx-4,yy-11,2,2);ctx.fillRect(xx+3,yy-11,2,2)}
+function draw(){ctx.clearRect(0,0,c.width,c.height);for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)tile(x,y);
+ // village/ruin gate
+ ctx.fillStyle=p.zone?'#8a795c':'#92744b';ctx.fillRect(15*T,4*T,2*T,3*T);ctx.fillStyle='#e7c56e';ctx.fillRect(15*T+12,4*T+12,40,8);ctx.fillStyle='#241f29';ctx.fillRect(15*T+13,5*T+8,38,38);
+ for(const e of enemies)if(e.alive){drawChar(e.x,e.y,e.kind==='boss'?'#9b354e':e.kind==='wraith'?'#8b83ba':'#7bcf75',e.kind==='boss'?'#4b203c':'#d7e6a1');ctx.fillStyle='#251b25';ctx.fillRect(e.x*T+4,e.y*T+2,32,4);ctx.fillStyle='#e34d5a';ctx.fillRect(e.x*T+4,e.y*T+2,32*e.hp/e.max,4)}
+ drawChar(p.x,p.y,'#4e9be0','#e6bd58');
+ if(Date.now()<toastUntil){ctx.fillStyle='#111d';ctx.fillRect(130,12,460,34);ctx.fillStyle='#fff';ctx.font='16px system-ui';ctx.textAlign='center';ctx.fillText(toast,360,35)}
+ requestAnimationFrame(draw)}
+function render(){let s=stats();ui('hptext').textContent=p.hp+' / '+p.maxHp;ui('hpbar').style.width=100*p.hp/p.maxHp+'%';ui('xptext').textContent=p.xp+' / '+(30+(p.level-1)*25)+' XP';ui('xpbar').style.width=100*p.xp/(30+(p.level-1)*25)+'%';ui('level').textContent='Level '+p.level;ui('gold').textContent='🪙 '+p.gold+' goud';ui('attack').textContent=s.atk;ui('defense').textContent=s.def;ui('weapon').textContent='🗡 '+(p.weapon?'IJzeren zwaard':'Houten zwaard');ui('place').textContent=p.zone?'🏚️ Schaduwruïne':'🌲 Fluisterwoud';ui('progress').textContent='Slijm verslagen: '+p.kills+' / 3';ui('quest').textContent=p.zone?(p.boss?'De schaduwheer is verslagen! Het koninkrijk is vrij.':'Versla de Schaduwheer in de ruïne!'):'Versla 3 slijmmonsters om de oude ruïne te openen.';ui('sword').disabled=p.weapon>0;ui('armor').disabled=p.armor>0;ui('potion').disabled=p.potions<1}
+function levelup(){while(p.xp>=30+(p.level-1)*25){p.xp-=30+(p.level-1)*25;p.level++;p.maxHp+=20;p.hp=p.maxHp;say('LEVEL UP! Je bent nu level '+p.level+' en kreeg 20 extra HP!')}}
+function damageEnemy(e){let s=stats(),d=Math.max(2,s.atk+Math.floor(Math.random()*5));e.hp-=d;say('Je raakt '+(e.kind==='slime'?'het slijm':e.kind==='boss'?'de Schaduwheer':'de geest')+' voor '+d+' schade!');if(e.hp<=0){e.alive=false;let reward=e.kind==='boss'?100:e.kind==='wraith'?24:12;p.gold+=reward;p.xp+=e.kind==='boss'?80:e.kind==='wraith'?20:12;if(e.kind==='slime')p.kills++;if(e.kind==='boss'){p.boss=true;won=true;say('OVERWINNING! De Schaduwheer is verslagen. Het koninkrijk is gered!')}else say('Monster verslagen! +'+reward+' goud');levelup();render();save()}}
+function attack(){let now=Date.now();if(now-lastAttack<380)return;lastAttack=now;let e=enemies.find(e=>e.alive&&Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=1);if(e)damageEnemy(e);else say('Er is geen monster dichtbij.')}
+function move(dx,dy){if(won)return;let nx=p.x+dx,ny=p.y+dy;if(!blocked(nx,ny)&&!enemies.some(e=>e.alive&&e.x===nx&&e.y===ny)){p.x=nx;p.y=ny;let gate=nx===15&&ny>=4&&ny<=6;if(gate){if(!p.zone){if(p.kills>=3){p.zone=1;p.x=3;p.y=5;map();spawn();say('Je betreedt de Schaduwruïne… pas op!')}else say('De poort is verzegeld. Versla eerst 3 slijmen!')}else say('De oude poort gloeit. Versla de Schaduwheer!')} }else if(enemies.some(e=>e.alive&&e.x===nx&&e.y===ny))attack();render()}
+function enemyTurn(){for(let e of enemies){if(!e.alive)continue;let dist=Math.abs(e.x-p.x)+Math.abs(e.y-p.y);if(dist<=1){let d=Math.max(2,(e.kind==='boss'?15:e.kind==='wraith'?9:6)-stats().def);p.hp=Math.max(0,p.hp-d);say('Je krijgt '+d+' schade!');if(!p.hp){say('Je bent bewusteloos… je wordt wakker bij de ingang.');p.hp=Math.ceil(p.maxHp*.6);p.gold=Math.max(0,p.gold-10);p.x=3;p.y=5;enemies=enemies.filter(a=>a.kind!=='boss'||!p.boss);break}}else if(dist<8){let dx=Math.sign(p.x-e.x),dy=Math.sign(p.y-e.y);if(Math.random()<.5)dx=0;else dy=0;let nx=e.x+dx,ny=e.y+dy;if(!blocked(nx,ny)&&!enemies.some(a=>a!==e&&a.alive&&a.x===nx&&a.y===ny)&&!(p.x===nx&&p.y===ny)){e.x=nx;e.y=ny}}}render()}
+function interact(){let near=enemies.find(e=>e.alive&&Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=2);if(near){say('Monster: druk op SPATIE om aan te vallen!');return}if(p.x>=14&&p.y>=4&&p.y<=7){if(p.zone&&p.boss){p.zone=0;p.x=3;p.y=5;spawn();say('Je keert als held terug naar het dorp!')}else say(p.kills>=3?'De poort leidt naar de Schaduwruïne.':'De poort blijft dicht. Versla 3 slijmen.')}else say('Je hoort alleen de wind door de bomen…')}
+document.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(keys[k])return;keys[k]=true;if(k==='w'||k==='arrowup')move(0,-1);if(k==='s'||k==='arrowdown')move(0,1);if(k==='a'||k==='arrowleft')move(-1,0);if(k==='d'||k==='arrowright')move(1,0);if(k===' ')attack();if(k==='e')interact();if(k==='r'){p=fresh();map();spawn();save();render();say('Nieuw avontuur gestart!')}});document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{b.addEventListener('click',()=>{let k=b.dataset.key;let d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k];move(...d)})});
+ui('potion').onclick=()=>{if(p.potions&&p.hp<p.maxHp){p.potions--;p.hp=Math.min(p.maxHp,p.hp+40);say('Je drinkt een genezend drankje (+40 HP).');render();save()}else say(p.potions?'Je gezondheid is al vol!':'Geen drankjes meer!')};
+ui('sword').onclick=()=>{if(p.gold>=40&&!p.weapon){p.gold-=40;p.weapon=1;say('Je kocht een ijzeren zwaard!');render();save()}else say('Je hebt 40 goud nodig.')};
+ui('armor').onclick=()=>{if(p.gold>=35&&!p.armor){p.gold-=35;p.armor=1;say('Je kocht een stevig harnas!');render();save()}else say('Je hebt 35 goud nodig.')};
+ui('save').onclick=save;render();draw();setInterval(()=>{if(!won)enemyTurn()},1100);
+})();
+</script></body></html>
