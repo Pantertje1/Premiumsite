@@ -34,7 +34,7 @@ const riddles=[
 {q:'Een vader en zoon zijn samen 36 jaar. De vader is 30 jaar ouder. Hoe oud is de zoon?',a:['3 jaar','6 jaar','4 jaar','2 jaar'],c:0,why:'De zoon is 3 en de vader 33.'},
 {q:'Je hebt 9 munten. Eén is zwaarder. Wat is het minimum aantal wegingen op een balans?',a:['1','2','3','4'],c:1,why:'Weeg 3 tegen 3 en daarna maximaal 1 tegen 1.'},
 {q:'Een klok slaat 6 keer in 5 seconden. Hoe lang duurt 12 keer slaan?',a:['10 sec','11 sec','12 sec','15 sec'],c:1,why:'12 slagen hebben 11 tussenpozen.'},
-{q:'Ik ben een getal van twee cijfers. Mijn cijfers samen zijn 9. Draai je mij om, dan word ik 27 kleiner. Welk getal ben ik?',a:['36','45','54','63'],c:2,why:'54 omgedraaid is 45, dat is 9 kleiner. Oeps: let op! De juiste oplossing is 63: omgedraaid 36, 27 kleiner.'},
+{q:'Ik ben een getal van twee cijfers. Mijn cijfers samen zijn 9. Draai je mij om, dan word ik 27 kleiner. Welk getal ben ik?',a:['36','45','54','63'],c:3,why:'63 omgedraaid is 36. Dat is precies 27 kleiner.'},
 {q:'Drie schakelaars staan buiten een kamer. Eén bedient een lamp binnen. Je mag één keer de kamer in. Hoe weet je welke schakelaar het is?',a:['Alle schakelaars tegelijk','Gebruik licht én warmte','Gok gewoon','Dat kan niet'],c:1,why:'Laat één lamp even aan, zet uit; voel welke lamp warm is. De brandende lamp hoort bij de andere.'}
 ];
 let wave=1,hp=5,coins=0,xp=0,player={x:320,y:205,face:1,attack:0,inv:0},monsters=[],keys={},phase='intro',riddleStart=0,penalty=0,riddleIndex=0,last=0,spawned=0;
