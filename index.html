@@ -65,7 +65,7 @@ $('inventory').innerHTML=state.items.length?state.items.map(x=>'<span class="ite
 $('map').innerHTML=['Poort','Bibliotheek','Keuken','Toren','Crypte','Schatkamer'].map((n,i)=>'<div class="room '+(i<state.done.length?'done ':'')+(i===state.room?'current':'')+'">'+(i<state.done.length?'✓ ':'')+n+'</div>').join('');
 }
 function renderRoom(){
-if(timerHandle)clearInterval(timerHandle);solved=false;riddleStarted=Date.now();
+if(timerHandle)clearInterval(timerHandle);solved=false;state.penaltySeconds=0;riddleStarted=Date.now();
 const r=rooms[state.room];$('emoji').textContent=r.emoji;$('chapter').textContent=r.chapter;$('roomTitle').textContent=r.title;$('story').textContent=r.story;
 $('gameContent').innerHTML='<div class="eyebrow">RAADSEL · SNEL ANTWOORDEN = MEER MUNTEN</div><div class="riddle">'+r.q+'</div><div class="stat"><span>Jouw tijd</span><b id="riddleClock">0 sec</b></div><div class="answers">'+r.a.map((a,i)=>'<button data-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+a+'</button>').join('')+'</div><div class="feedback" id="feedback">Kies je antwoord!</div><button class="smallbtn" id="hint">💡 Geef me een hint</button>';
 $('gameContent').querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>answer(Number(b.dataset.answer)));$('hint').onclick=hint;
