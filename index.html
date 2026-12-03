@@ -65,8 +65,22 @@ if(a==='item'){if(hp>=maxHp){say('ITEM','Je rugzak is leeg. Je HP is al helemaal
 if(a==='mercy'){if(enemy.mercy>=100){win(true)}else say('MERCY','FLOOF is nog niet klaar om vrienden te worden. Probeer ACT!','Terug',enemyTurn)}
 }
 function enemyTurn(){mode='dodge';turn++;enemy.turns++;dodgeTimer=enemy.name==='RUÏNEWACHTER'?780:enemy.name==='MOSSPRIT'?720:660;attackTick=0;soul={x:360,y:350};bullets=[];hide();$('help').textContent='ONTWIJK! '+enemy.name+' gebruikt een speciale aanval. Beweeg met WASD of pijltjes. Deze aanval duurt '+Math.round(dodgeTimer/60)+' seconden!';}
-function spawnAttack(){if(enemy.name==='MOSSPRIT'){for(let i=0;i<5;i++)bullets.push({x:115+i*122,y:245-Math.random()*100,vx:(Math.random()-.5)*.8,vy:2.1+Math.random(),r:6,kind:'seed'});}else if(enemy.name==='RUÏNEWACHTER'){let aim=Math.atan2(soul.y-330,soul.x-360);for(let j=-1;j<=1;j++){let a=aim+j*.22;bullets.push({x:360,y:330,vx:Math.cos(a)*3.1,vy:Math.sin(a)*3.1,r:8,kind:'rune'});}}else{let y=270+(attackTick%4)*38;for(let i=0;i<3;i++)bullets.push({x:-15-i*24,y:y+i*9,vx:3.1,vy:i===1?0:.35,r:7,kind:'puff'});for(let i=0;i<2;i++)bullets.push({x:735+i*24,y:y+65-i*15,vx:-3.1,vy:0,r:7,kind:'puff'});}}
-function win(spared){mode='won';if($('area').textContent==='De oude ruïne')ruinsEnemyDefeated=true;else if(enemy.name==='MOSSPRIT')forestEnemy2Defeated=true;else enemyDefeated=true;bullets=[];gold+=spared?12:6;steps++;if(spared){say('JE HEBT EEN VRIEND GEMAAKT!','FLOOF kwispelt vrolijk. Je krijgt 12 goud. Je hoeft niet altijd te vechten.','Verder',finishBattle)}else{say('GEWONNEN','FLOOF rent weg. Je krijgt 6 goud.','Verder',finishBattle)}}
+function spawnAttack(){
+const pattern=(enemy.attackIndex||0)%3;enemy.attackIndex=pattern+1;
+if(enemy.name==='MOSSPRIT'){
+ if(pattern===0){for(let i=0;i<6;i++)bullets.push({x:85+i*110,y:245-Math.random()*75,vx:(Math.random()-.5)*.8,vy:2.1+Math.random(),r:6,kind:'seed'});}
+ else if(pattern===1){for(let i=0;i<5;i++){let sx=100+i*130,sy=250;let a=Math.atan2(soul.y-sy,soul.x-sx);bullets.push({x:sx,y:sy,vx:Math.cos(a)*2.5,vy:Math.sin(a)*2.5,r:7,kind:'thorn'});}}
+ else{for(let row=0;row<3;row++)for(let side=0;side<2;side++)bullets.push({x:side?735:-15,y:275+row*55,vx:side?-3.4:3.4,vy:0,r:8,kind:'vine'});}
+}else if(enemy.name==='RUÏNEWACHTER'){
+ if(pattern===0){let aim=Math.atan2(soul.y-330,soul.x-360);for(let j=-2;j<=2;j++){let a=aim+j*.2;bullets.push({x:360,y:330,vx:Math.cos(a)*3.1,vy:Math.sin(a)*3.1,r:8,kind:'rune'});}}
+ else if(pattern===1){for(let i=0;i<12;i++){let a=i*Math.PI/6;bullets.push({x:360,y:330,vx:Math.cos(a)*2.7,vy:Math.sin(a)*2.7,r:7,kind:'rune'});}}
+ else{for(let i=0;i<5;i++){let x=120+i*120;bullets.push({x,y:245,vx:0,vy:2.8,r:9,kind:'rune'});bullets.push({x:720-x,y:425,vx:0,vy:-2.8,r:9,kind:'rune'});}}
+}else{
+ if(pattern===0){let y=270+(attackTick%4)*38;for(let i=0;i<3;i++)bullets.push({x:-15-i*24,y:y+i*9,vx:3.1,vy:i===1?0:.35,r:7,kind:'puff'});for(let i=0;i<2;i++)bullets.push({x:735+i*24,y:y+65-i*15,vx:-3.1,vy:0,r:7,kind:'puff'});}
+ else if(pattern===1){for(let i=0;i<7;i++){let y=255+i*25;bullets.push({x:-12,y,vx:3.6,vy:(soul.y-y)*.003,r:7,kind:'puff'});}}
+ else{for(let i=0;i<6;i++){let y=250+i*30;bullets.push({x:735,y,vx:-3.8,vy:(soul.y-y)*.003,r:8,kind:'puff'});}}
+}
+}function win(spared){mode='won';if($('area').textContent==='De oude ruïne')ruinsEnemyDefeated=true;else if(enemy.name==='MOSSPRIT')forestEnemy2Defeated=true;else enemyDefeated=true;bullets=[];gold+=spared?12:6;steps++;if(spared){say('JE HEBT EEN VRIEND GEMAAKT!','FLOOF kwispelt vrolijk. Je krijgt 12 goud. Je hoeft niet altijd te vechten.','Verder',finishBattle)}else{say('GEWONNEN','FLOOF rent weg. Je krijgt 6 goud.','Verder',finishBattle)}}
 function finishBattle(){mode='world';world.x=355;world.y=250;enemy=null;bullets=[];hud();hide();$('help').textContent='FLOOF is verdwenen! Loop naar de gele UITGANG bovenaan in het midden van het pad.'}
 function drawBattle(){
 rect(0,0,720,480,'#08080b');text(enemy.name,360,38,21,'#fff','center');text('HP '+enemy.hp+' / '+enemy.max,360,65,13,'#ddd','center');if(mode!=='won')enemyArt(360,150,enemy.name);
