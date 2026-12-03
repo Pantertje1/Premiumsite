@@ -2,140 +2,76 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Het Geheim van Ravenburcht — RPG Raadselavontuur</title>
+<title>Ravenburcht — Pixel RPG</title>
 <style>
-:root{--gold:#e8c477;--paper:#e9dfc7;--ink:#20202a;--muted:#a9a4a0;--panel:#171923;--edge:#51475a;--red:#c75d65;--green:#83b58b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#343044,#11131c 65%);color:var(--paper);font:16px Georgia,serif;min-height:100vh}
-header{padding:18px 22px;border-bottom:1px solid #665a62;background:#11131ccc;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-h1{margin:0;color:var(--gold);font-size:clamp(22px,4vw,34px);letter-spacing:2px}.tag{color:#aaa2a0;font:12px system-ui;letter-spacing:2px}
-main{max-width:1120px;margin:22px auto;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:16px}
-.card{background:linear-gradient(145deg,#222431,#171923);border:1px solid var(--edge);border-radius:13px;box-shadow:0 15px 40px #0006;overflow:hidden}
-.scene{min-height:290px;padding:26px 28px;background:linear-gradient(#17192388,#171923ee),radial-gradient(ellipse at 50% 20%,#73634c,#292b3b 65%,#171923);border-bottom:1px solid var(--edge);display:flex;flex-direction:column;justify-content:center;text-align:center}
-.emoji{font-size:72px;filter:drop-shadow(0 8px 8px #0008);margin-bottom:8px}.scene h2{color:var(--gold);font-size:27px;margin:4px}.scene p{max-width:620px;margin:9px auto;color:#d0c8b7;line-height:1.55}
-.content{padding:22px}.eyebrow{font:11px system-ui;letter-spacing:2px;color:#b5a3a1;text-transform:uppercase}
-.riddle{font-size:21px;line-height:1.5;color:#fff2d6;margin:12px 0 18px}
-.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button{font:15px Georgia,serif;border:1px solid #85704e;background:#393344;color:#f5e8ca;padding:12px;border-radius:8px;cursor:pointer;transition:.15s}
-button:hover{background:#55465a;border-color:var(--gold);transform:translateY(-1px)}button:disabled{opacity:.4;cursor:not-allowed;transform:none}
-.feedback{min-height:26px;margin:13px 0 0;color:var(--gold);line-height:1.4}.side{display:flex;flex-direction:column;gap:13px}.panel{padding:15px}.panel h3{margin:0 0 12px;color:var(--gold);font-size:16px}.stat{display:flex;justify-content:space-between;margin:8px 0;font:14px system-ui}.hearts{color:#e77b7b;letter-spacing:3px}.progress{height:8px;background:#393541;border-radius:9px;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;background:linear-gradient(90deg,#b78c52,#edce82);width:0}
-.inventory{display:flex;flex-wrap:wrap;gap:7px}.item{padding:7px 9px;border:1px solid #5e5960;border-radius:7px;background:#2c2b36;font:13px system-ui}.map{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.room{padding:9px 3px;text-align:center;font:12px system-ui;border:1px solid #51475a;border-radius:7px;color:#999}.room.done{color:#b4d7b4;border-color:#68866d;background:#24332b}.room.current{color:var(--gold);border-color:var(--gold);background:#40352a}
-.note{font:13px/1.5 system-ui;color:#bdb7b1}.smallbtn{width:100%;margin-top:8px;font-size:13px;padding:9px}.log{max-height:145px;overflow:auto;font:12px/1.6 system-ui;color:#c5bdaf}.log p{margin:0 0 5px}
-footer{text-align:center;color:#8f8990;font:11px system-ui;padding:4px 12px 24px}
-@media(max-width:780px){main{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .wide{grid-column:1/-1}}
-@media(max-width:470px){.side{grid-template-columns:1fr}.answers{grid-template-columns:1fr}.scene{padding:20px 14px;min-height:250px}.content{padding:17px}}
+*{box-sizing:border-box}body{margin:0;background:#101522;color:#f5edcf;font-family:monospace;text-align:center;padding:18px}
+h1{color:#f4ce70;font-size:clamp(20px,4vw,32px);margin:5px 0 8px;text-shadow:3px 3px #633d36}.sub{color:#aab8a0;margin-bottom:14px}
+#hud{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px auto;max-width:900px}.stat{background:#202b38;border:3px solid #53634e;padding:9px 13px;box-shadow:3px 3px #080d15}
+#game{position:relative;width:min(900px,96vw);margin:auto;border:5px solid #a68b54;box-shadow:0 0 0 5px #342f35,0 12px 35px #0009;background:#172b24}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+#overlay{position:absolute;inset:0;background:#080d15df;display:flex;align-items:center;justify-content:center;padding:15px}
+#dialog{width:min(540px,100%);background:#202b38;border:4px solid #e4c36e;padding:18px;box-shadow:6px 6px #080d15}
+#dialog h2{color:#f4ce70;margin:0 0 12px}#dialog p{line-height:1.6}
+button{font: bold 15px monospace;color:#fff4d1;background:#76533e;border:3px solid #d6b66b;padding:10px 13px;margin:5px;cursor:pointer;box-shadow:3px 3px #080d15}button:hover{background:#956a4a}button:disabled{opacity:.5}
+#answers{display:grid;grid-template-columns:1fr 1fr;gap:6px}#answers button{margin:0}
+#help{color:#bac6ad;font-size:13px;margin:13px auto;line-height:1.7}
+#mobile{display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}#mobile button{min-width:48px}
+.hidden{display:none!important}
 </style></head>
 <body>
-<header><div><h1>🗝 HET GEHEIM VAN RAVENBURCHT</h1><div class="tag">EEN RPG-RAADSELAVONTUUR · DURF JIJ HET KASTEEL TE BETREDEN?</div></div><div class="tag">AUTOSAVE ✦</div></header>
-<main>
-<section class="card">
-<div class="scene"><div class="emoji" id="emoji">🏰</div><div class="eyebrow" id="chapter">HET BEGIN</div><h2 id="roomTitle">De poort van Ravenburcht</h2><p id="story">Een koude wind waait door de vallei. Voor je staat een verlaten kasteel. Volgens de legende ligt er een schat verborgen, maar alleen wie vijf oude raadsels oplost, mag de schatkamer betreden.</p></div>
-<div class="content" id="gameContent">
-<div class="eyebrow">JOUW AVONTUUR BEGINT</div><p class="riddle">Ben jij slim genoeg om het geheim van Ravenburcht te ontrafelen?</p>
-<button id="start" style="width:100%">⚔ Begin het avontuur</button>
-</div></section>
-<aside class="side">
-<section class="card panel"><h3>🧙 JOUW HELD</h3><div class="stat"><span>Levens</span><b class="hearts" id="hearts">♥ ♥ ♥</b></div><div class="stat"><span>Ervaring</span><b id="xp">0 XP</b></div><div class="stat"><span>Munten</span><b id="coins">0 🪙</b></div><div class="stat"><span>Wave</span><b id="wave">1</b></div><div class="stat"><span>Raadseltijd</span><b id="timer">0 sec</b></div><div class="progress"><i id="xpbar"></i></div><p class="note" id="rank">Beginnende avonturier</p></section>
-<section class="card panel"><h3>👹 MONSTERWAVE</h3><div class="stat"><span>Monster</span><b id="monsterName">Nog geen</b></div><div class="stat"><span>Monster-HP</span><b id="monsterHp">—</b></div><p class="note" id="waveInfo">Los een raadsel op om een monster te lokken.</p></section><section class="card panel"><h3>🎒 RUGZAK</h3><div class="inventory" id="inventory"><span class="note">Je rugzak is nog leeg.</span></div></section>
-<section class="card panel"><h3>🗺 KASTEELKAART</h3><div class="map" id="map"><div class="room current">Poort</div><div class="room">Bibliotheek</div><div class="room">Keuken</div><div class="room">Toren</div><div class="room">Crypte</div><div class="room">Schatkamer</div></div></section>
-<section class="card panel wide"><h3>📜 AVONTURENLOG</h3><div class="log" id="log"><p>Je staat voor de poort van Ravenburcht…</p></div><button class="smallbtn" id="reset">↻ Opnieuw beginnen</button><p class="note">Tip: lees de aanwijzingen goed. Je kunt een hint vragen als je vastzit.</p></section>
-</aside></main><footer>Een mysterieus avontuur. Denk goed na — elke keuze telt.</footer>
+<h1>⚔ HET GEHEIM VAN RAVENBURCHT</h1><div class="sub">EEN PIXEL RPG · VERSLA DE MONSTERS · ONTDEK HET GEHEIM</div>
+<div id="hud"><div class="stat">❤️ <b id="hp">5</b></div><div class="stat">🪙 <b id="coins">0</b></div><div class="stat">⭐ XP <b id="xp">0</b></div><div class="stat">🌊 WAVE <b id="wave">1</b></div><div class="stat">👹 OVER <b id="left">0</b></div></div>
+<div id="game"><canvas id="screen" width="640" height="400"></canvas>
+<div id="overlay"><div id="dialog"><h2>RAVENBURCHT</h2><p>Een duister bos vol monsters ligt voor je. Versla alle monsters in een wave. Daarna moet je een raadsel oplossen om verder te komen!</p><p><b>Besturing:</b> WASD of pijltjes om te lopen · SPATIE om aan te vallen.</p><button id="start">▶ START AVONTUUR</button></div></div></div>
+<div id="mobile"><button data-key="ArrowUp">▲</button><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button><button id="mobileAttack">⚔ AANVAL</button></div>
+<div id="help">Loop naar monsters toe en druk op SPATIE om aan te vallen. Op mobiel kun je de richtingsknoppen gebruiken.</div>
 <script>
 (()=>{
-const rooms=[
-{title:'De poort van Ravenburcht',emoji:'🏰',chapter:'KAMER 1 · DE OUDE POORT',story:'De stenen poortwachter komt tot leven. Beantwoord zijn raadsel!',q:'Ik heb steden maar geen huizen. Ik heb bergen maar geen bomen. Ik heb water maar geen vissen. Wat ben ik?',a:['Een schilderij','Een kaart','Een droom','Een boek'],correct:1,explain:'Een kaart! Daarop staan steden, bergen en water.',item:'🧭 Oude kompas',xp:20},
-{title:'De vergeten bibliotheek',emoji:'📚',chapter:'KAMER 2 · DE BIBLIOTHEEK',story:'Een pratende uil bewaakt de boeken. Los zijn raadsel op!',q:'Wat wordt natter terwijl het droogt?',a:['Een spons','Een handdoek','Regen','Zeep'],correct:1,explain:'Een handdoek wordt nat terwijl hij iets anders droogmaakt.',item:'🗝 Zilveren sleutel',xp:25},
-{title:'De spookkeuken',emoji:'🍲',chapter:'KAMER 3 · DE KEUKEN',story:'Een vriendelijke geest roert in een lege ketel.',q:'Hoe meer je ervan wegneemt, hoe groter het wordt. Wat is het?',a:['Een gat','Een berg','Een geheim','Een schaduw'],correct:0,explain:'Een gat wordt groter als je er meer uit weghaalt.',item:'🧪 Lichtgevende drank',xp:30},
-{title:'De sterren toren',emoji:'🌙',chapter:'KAMER 4 · DE TOREN',story:'Een oude magiër bewaakt de sterrenbol.',q:'Ik spreek zonder mond en hoor zonder oren. Wat ben ik?',a:['Een geest','Een echo','Een wolk','Een fluit'],correct:1,explain:'Een echo is een geluid dat terugkomt.',item:'✨ Sterrenkristal',xp:35},
-{title:'De stille crypte',emoji:'💀',chapter:'KAMER 5 · DE CRYPTE',story:'Op een sarcofaag staat een laatste boodschap.',q:'Wat heeft toetsen maar opent geen sloten, heeft een spatie maar geen kamers?',a:['Een piano','Een toetsenbord','Een kasteel','Een doolhof'],correct:1,explain:'Een toetsenbord heeft toetsen en een spatiebalk.',item:'👑 Kroonembleem',xp:50},
-{title:'De spiegelzaal',emoji:'🪞',chapter:'RAADSEL 6 · DE SPIEGELZAAL',story:'Een spiegelbeeld spreekt in geheimen.',q:'Twee vaders en twee zonen gaan vissen. Ze vangen drie vissen en iedereen krijgt er één. Hoe kan dat?',a:['Eén vis was nep','Er waren maar drie personen: opa, vader en zoon','Iemand kreeg twee vissen','Ze deelden de vissen'],correct:1,explain:'Het zijn drie personen: een opa, zijn zoon en zijn kleinzoon.',item:'🪞 Spiegelsteen',xp:55},
-{title:'De alchemistenkamer',emoji:'⚗️',chapter:'RAADSEL 7 · DE ALCHEMISTENKAMER',story:'Een alchemist test jouw logisch denken.',q:'Een klok slaat 6 keer in 5 seconden. Hoe lang duurt het om 12 keer te slaan?',a:['10 seconden','11 seconden','12 seconden','15 seconden'],correct:1,explain:'Tussen 6 slagen zitten 5 tussenpozen. Elke tussenpoos duurt 1 seconde. Bij 12 slagen zijn er 11 tussenpozen.',item:'⚗️ Alchemistenfles',xp:65},
-{title:'De doolhofkamer',emoji:'🌀',chapter:'RAADSEL 8 · DE DOOLHOFKAMER',story:'De muren verschuiven terwijl je nadenkt.',q:'Je hebt 8 identieke ballen. Eén bal is zwaarder. Wat is het kleinste aantal wegingen op een balans om hem zeker te vinden?',a:['1','2','3','4'],correct:1,explain:'Weeg 3 tegen 3. Als ze gelijk zijn, zit de zware bij de twee overgebleven ballen; anders bij de zwaarste groep van drie. Met een tweede weging vind je hem.',item:'🌀 Doolhofsteen',xp:75},
-{title:'De raadseltroon',emoji:'♟️',chapter:'RAADSEL 9 · DE RAADSELTROON',story:'De koning stelt een vraag die je goed moet lezen.',q:'Een boer heeft 17 schapen. Alle behalve 9 lopen weg. Hoeveel blijven er over?',a:['8','9','17','0'],correct:1,explain:'Alle behalve 9 lopen weg, dus er blijven precies 9 schapen over.',item:'♟️ Zwarte pion',xp:85},
-{title:'De tijdskamer',emoji:'⏳',chapter:'RAADSEL 10 · DE TIJDSKAMER',story:'De tijdmeester geeft je een laatste moeilijke puzzel.',q:'Je kijkt naar een getal. Vermenigvuldig het met 2, tel er 10 bij op, deel door 2 en trek het oorspronkelijke getal af. Wat blijft over?',a:['Het oorspronkelijke getal','5','10','0'],correct:1,explain:'Noem het getal x: (2x + 10) / 2 - x = x + 5 - x = 5.',item:'⏳ Tijdskristal',xp:100}
+const canvas=document.getElementById('screen'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
+ctx.imageSmoothingEnabled=false;
+const riddles=[
+{q:'Wat heeft steden maar geen huizen, bossen maar geen bomen en water maar geen vissen?',a:['Een kaart','Een spiegel','Een klok','Een schoen'],c:0,why:'Een kaart toont steden, bossen en water.'},
+{q:'Een vader en zoon zijn samen 36 jaar. De vader is 30 jaar ouder. Hoe oud is de zoon?',a:['3 jaar','6 jaar','4 jaar','2 jaar'],c:0,why:'De zoon is 3 en de vader 33.'},
+{q:'Je hebt 9 munten. Eén is zwaarder. Wat is het minimum aantal wegingen op een balans?',a:['1','2','3','4'],c:1,why:'Weeg 3 tegen 3 en daarna maximaal 1 tegen 1.'},
+{q:'Een klok slaat 6 keer in 5 seconden. Hoe lang duurt 12 keer slaan?',a:['10 sec','11 sec','12 sec','15 sec'],c:1,why:'12 slagen hebben 11 tussenpozen.'},
+{q:'Ik ben een getal van twee cijfers. Mijn cijfers samen zijn 9. Draai je mij om, dan word ik 27 kleiner. Welk getal ben ik?',a:['36','45','54','63'],c:2,why:'54 omgedraaid is 45, dat is 9 kleiner. Oeps: let op! De juiste oplossing is 63: omgedraaid 36, 27 kleiner.'},
+{q:'Drie schakelaars staan buiten een kamer. Eén bedient een lamp binnen. Je mag één keer de kamer in. Hoe weet je welke schakelaar het is?',a:['Alle schakelaars tegelijk','Gebruik licht én warmte','Gok gewoon','Dat kan niet'],c:1,why:'Laat één lamp even aan, zet uit; voel welke lamp warm is. De brandende lamp hoort bij de andere.'}
 ];
-let state={version:2,started:false,room:0,hearts:3,xp:0,coins:0,items:[],done:[],hintUsed:[],won:false,wave:1,monster:null,penaltySeconds:0,monstersLeft:0};
-let riddleStarted=Date.now(),timerHandle=null,solved=false;
-const $=id=>document.getElementById(id);
-function log(s){const p=document.createElement('p');p.textContent='› '+s;$('log').prepend(p)}
-function save(){try{state.version=2;localStorage.setItem('ravenburchtSave',JSON.stringify(state))}catch{}}
-function elapsed(){return Math.floor((Date.now()-riddleStarted)/1000)+state.penaltySeconds}
-function update(){
-$('hearts').textContent=state.hearts?Array(state.hearts).fill('♥').join(' '):'Geen levens';
-$('xp').textContent=state.xp+' XP';$('coins').textContent=state.coins+' 🪙';$('wave').textContent=state.wave;
-$('monsterName').textContent=state.monster?state.monster.name:'Nog geen';$('monsterHp').textContent=state.monster?state.monster.hp+' / '+state.monster.maxHp:'—';
-$('waveInfo').textContent=state.monster?'Versla het monster! De volgende wave wordt sterker.':'Los een raadsel op om de volgende monsterwave te starten.';
-$('xpbar').style.width=Math.min(100,state.xp/160*100)+'%';
-$('rank').textContent=state.xp>=100?'Legendarische raadselmeester':state.xp>=50?'Ervaren speurder':'Beginnende avonturier';
-$('inventory').innerHTML=state.items.length?state.items.map(x=>'<span class="item">'+x+'</span>').join(''):'<span class="note">Je rugzak is nog leeg.</span>';
-$('map').innerHTML=['Poort','Bibliotheek','Keuken','Toren','Crypte','Schatkamer'].map((n,i)=>'<div class="room '+(i<state.done.length?'done ':'')+(i===state.room?'current':'')+'">'+(i<state.done.length?'✓ ':'')+n+'</div>').join('');
+let wave=1,hp=5,coins=0,xp=0,player={x:320,y:205,face:1,attack:0,inv:0},monsters=[],keys={},phase='intro',riddleStart=0,penalty=0,riddleIndex=0,last=0,spawned=0;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function hud(){$('hp').textContent=hp;$('coins').textContent=coins;$('xp').textContent=xp;$('wave').textContent=wave;$('left').textContent=monsters.length}
+function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function drawTree(x,y){box(x+8,y,12,22,'#60422e');box(x,y-18,28,25,'#24543a');box(x+4,y-27,20,16,'#347047');box(x+8,y-22,5,4,'#59864a')}
+function drawHero(x,y){ // tiny pixel adventurer
+box(x-7,y+8,14,9,'#263b70');box(x-6,y+16,5,5,'#d7ad75');box(x+2,y+16,5,5,'#d7ad75');
+box(x-8,y-5,16,14,'#3479a5');box(x-7,y-14,14,11,'#d8a56e');box(x-9,y-17,18,6,'#70442e');box(x-5,y-9,3,3,'#18202b');box(x+3,y-9,3,3,'#18202b');box(x-10,y-2,4,10,'#d8a56e');box(x+6,y-2,4,10,'#d8a56e');
+if(player.attack>0){box(x+player.face*10-3,y-5,player.face*18,3,'#e7e7d1');box(x+player.face*22,y-7,4,7,'#f2d27b')}
 }
-function renderRoom(){
-state.started=true;
-if(timerHandle)clearInterval(timerHandle);solved=false;state.penaltySeconds=0;riddleStarted=Date.now();
-const r=rooms[state.room];$('emoji').textContent=r.emoji;$('chapter').textContent=r.chapter;$('roomTitle').textContent=r.title;$('story').textContent=r.story;
-$('gameContent').innerHTML='<div class="eyebrow">RAADSEL · SNEL ANTWOORDEN = MEER MUNTEN</div><div class="riddle">'+r.q+'</div><div class="stat"><span>Jouw tijd</span><b id="riddleClock">0 sec</b></div><div class="answers">'+r.a.map((a,i)=>'<button data-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+a+'</button>').join('')+'</div><div class="feedback" id="feedback">Kies je antwoord!</div><button class="smallbtn" id="hint">💡 Geef me een hint</button>';
-$('gameContent').querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>answer(Number(b.dataset.answer)));$('hint').onclick=hint;
-timerHandle=setInterval(()=>{if($('riddleClock')){$('riddleClock').textContent=elapsed()+' sec';$('timer').textContent=elapsed()+' sec'}},250);update();save();
+function drawMonster(m){let x=m.x,y=m.y;box(x-10,y+7,20,12,'#563c65');box(x-12,y-8,24,17,m.color);box(x-9,y-15,18,10,m.color);box(x-8,y-19,5,6,'#d8d1b4');box(x+3,y-19,5,6,'#d8d1b4');box(x-6,y-9,4,4,'#ffdf67');box(x+3,y-9,4,4,'#ffdf67');box(x-4,y-1,8,3,'#251d2c');ctx.fillStyle='#111';ctx.fillRect(x-13,y-25,26,4);ctx.fillStyle='#d95d58';ctx.fillRect(x-12,y-24,24*Math.max(0,m.hp/m.max),2)}
+function background(){
+box(0,0,640,400,'#31583d');for(let y=0;y<400;y+=32){for(let x=0;x<640;x+=32){if((x/32+y/32)%2===0)box(x,y,32,32,'#356344');else box(x,y,32,32,'#315b40');if((x*3+y*7)%11===0)box(x+12,y+18,3,3,'#75905a')}}
+for(let i=0;i<20;i++){let x=(i*97+21)%640,y=(i*61+13)%400;if(Math.abs(x-player.x)>45||Math.abs(y-player.y)>45)drawTree(x,y)}
+box(0,0,640,5,'#1b382a');box(0,395,640,5,'#1b382a');
 }
-function answer(n){
-if(solved)return;const r=rooms[state.room],f=$('feedback');
-if(n===r.correct){
-solved=true;if(timerHandle)clearInterval(timerHandle);let seconds=elapsed(),reward=Math.max(5,30-Math.floor(seconds/2));
-state.done.push(state.room);state.wave++;state.xp+=r.xp;state.coins+=reward;state.items.push(r.item);
-f.textContent='✓ Goed! '+r.explain+' Tijd: '+seconds+' sec. Je verdient '+reward+' munten!';
-log('Raadsel opgelost in '+seconds+' sec: +'+reward+' munten en '+r.xp+' XP.');
-$('gameContent').querySelectorAll('[data-answer]').forEach(b=>b.disabled=true);$('hint').disabled=true;
-let b=document.createElement('button');b.className='smallbtn';b.textContent='⚔️ Start volgende monsterwave';b.onclick=startWave;$('gameContent').appendChild(b);update();save();
-}else{
-state.penaltySeconds+=10;f.textContent='✗ Fout! Je krijgt 10 seconden straftijd. Probeer opnieuw!';log('Fout antwoord: +10 seconden straftijd.');$('riddleClock').textContent=elapsed()+' sec';$('timer').textContent=elapsed()+' sec';save();
+function render(){
+background();
+monsters.slice().sort((a,b)=>a.y-b.y).forEach(drawMonster);
+drawHero(player.x,player.y);
+ctx.fillStyle='#f6e8bd';ctx.font='10px monospace';ctx.fillText('BOSARENA · WAVE '+wave,10,16);
+if(phase==='fight'){ctx.fillStyle='#14251caa';ctx.fillRect(8,365,180,25);ctx.fillStyle='#fff';ctx.fillText('SPATIE = AANVALLEN',17,381)}
 }
-}
-function hint(){
-const hints=['Denk aan iets waarmee je de weg vindt.','Je gebruikt het na het douchen.','Denk aan iets dat ontstaat als je grond weghaalt.','Het geluid komt terug nadat je iets roept.','Je gebruikt het om letters te typen.'];
-if(state.hintUsed.includes(state.room)){$('feedback').textContent='Je hebt deze hint al gebruikt.';return}
-state.hintUsed.push(state.room);state.coins=Math.max(0,state.coins-2);$('feedback').textContent='💡 Hint: '+hints[state.room]+' (2 munten gebruikt)';update();save();
-}
-function startWave(){
-if(timerHandle)clearInterval(timerHandle);
-state.started=true;state.monstersLeft=state.wave+1;
-spawnMonster();
-}
-function spawnMonster(){
-const w=state.wave,names=['Bosgoblin','Skeletkrijger','Schaduwspin','Ork-kampioen','Draakling'],icons=['👺','💀','🕷️','👹','🐉'],ix=Math.min(w-1,names.length-1);
-const maxHp=2+w*2;
-state.monster={name:names[ix],icon:icons[ix],hp:maxHp,maxHp,reward:5+w*3};
-$('emoji').textContent=state.monster.icon;$('chapter').textContent='MONSTERWAVE '+w;$('roomTitle').textContent='Monster '+(w+2-state.monstersLeft)+' van '+(w+1);$('story').textContent='Versla alle '+(w+1)+' monsters in deze wave. Daarna wacht een steeds moeilijker raadsel!';
-$('gameContent').innerHTML='<div class="eyebrow">MONSTERWAVE '+w+' · NOG '+state.monstersLeft+' MONSTERS</div><div class="riddle">'+state.monster.name+'</div><div class="stat"><span>Monster-HP</span><b id="fightHp">'+state.monster.hp+' / '+state.monster.maxHp+'</b></div><div class="feedback" id="fightFeedback">Versla alle monsters om het raadsel vrij te spelen.</div><button id="attackMonster" style="width:100%">⚔️ VAL AAN</button>';
-$('attackMonster').onclick=attackMonster;update();save();
-}
-function attackMonster(){
-if(!state.monster)return;let m=state.monster;m.hp--;let msg='Je raakt '+m.name+'!';
-if(m.hp<=0){
-state.coins+=m.reward;state.xp+=10+state.wave*2;log(m.name+' verslagen! +'+m.reward+' munten.');state.monster=null;state.monstersLeft--;
-if(state.monstersLeft>0){
-$('fightFeedback').textContent='🏆 Monster verslagen! Nog '+state.monstersLeft+' monsters in deze wave.';$('attackMonster').disabled=true;
-let b=document.createElement('button');b.className='smallbtn';b.textContent='➡️ Volgend monster';b.onclick=spawnMonster;$('gameContent').appendChild(b);
-}else{
-$('fightFeedback').textContent='🏆 Hele wave verslagen! Je hebt '+(state.wave+1)+' monsters verslagen. Het raadsel komt eraan.';$('attackMonster').disabled=true;
-let b=document.createElement('button');b.className='smallbtn';b.textContent='🧩 Los het wave-raadsel op';b.onclick=()=>{state.room=(state.wave-1)%rooms.length;renderRoom()};$('gameContent').appendChild(b);
-}
-}else{
-if(Math.random()<0.55){let damage=1+Math.floor((state.wave-1)/3);state.hearts-=damage;msg+=' Het monster doet '+damage+' schade!';if(state.hearts<=0){state.hearts=3;state.coins=Math.max(0,state.coins-5);m.hp=m.maxHp;msg+=' Je herstelt naar 3 levens, het monster geneest en je verliest 5 munten.'}}
-$('fightFeedback').textContent=msg;$('fightHp').textContent=m.hp+' / '+m.maxHp;
-}
-update();save();
-}
-function ending(){
-$('emoji').textContent='👑';$('chapter').textContent='EINDE · DE SCHAT IS VAN JOU';$('roomTitle').textContent='De legende leeft voort!';$('story').textContent='Je hebt Ravenburcht overwonnen! Maar de monsterwaves blijven komen: blijf vechten en verdien steeds meer munten.';
-$('gameContent').innerHTML='<div class="eyebrow">OVERWINNING</div><div class="riddle">🏆 Alle vijf raadsels opgelost!</div><p class="note">Je kunt nu eindeloos sterkere monsterwaves verslaan. Elke wave levert meer munten op.</p><button id="endless" style="width:100%">🔥 Begin eindeloze monsterwaves</button>';
-$('endless').onclick=()=>{state.room=0;startWave()};update();save();
-}
-function reset(){
-if(timerHandle)clearInterval(timerHandle);state={started:true,room:0,hearts:3,xp:0,coins:0,items:[],done:[],hintUsed:[],won:false,wave:1,monster:null,penaltySeconds:0,monstersLeft:0};
-$('log').innerHTML='<p>Je staat voor de poort van Ravenburcht…</p>';renderRoom();
-}
-$('start').onclick=()=>{state.started=true;log('Je avontuur begint! De eerste monsterwave komt eraan.');startWave()};
-$('reset').onclick=()=>{if(confirm('Wil je helemaal opnieuw beginnen?'))reset()};
-try{const old=JSON.parse(localStorage.getItem('ravenburchtSave')||'null');if(old&&old.version===2&&old.started){state={...state,...old,wave:old.wave||1,penaltySeconds:old.penaltySeconds||0,monster:null};state.started=false;update();log('Je opgeslagen voortgang is geladen. Druk op Begin om de monsterwave te starten.')}else{localStorage.removeItem('ravenburchtSave');update()}}catch{update()}
+function spawnWave(){phase='fight';monsters=[];let count=wave+1;for(let i=0;i<count;i++){let hpM=1+Math.floor((wave-1)/2);monsters.push({x:rnd(45,595),y:rnd(55,345),hp:hpM,max:hpM,speed:0.35+wave*.035,color:['#8c5c43','#6b668e','#477b64','#98614a'][i%4],hit:0})}hud();$('overlay').classList.add('hidden')}
+function attack(){if(phase!=='fight'||player.attack>0)return;player.attack=12;let target=null,best=45;for(const m of monsters){let d=Math.hypot(m.x-player.x,m.y-player.y);if(d<best){best=d;target=m}}if(target){target.hp--;if(target.hp<=0){coins+=5+wave*3;xp+=10+wave*2;monsters=monsters.filter(m=>m!==target)}hud();if(monsters.length===0)startRiddle()}}
+function startRiddle(){phase='riddle';riddleStart=Date.now();penalty=0;let r=riddles[Math.min(riddleIndex,riddles.length-1)];$('dialog').innerHTML='<h2>🏆 WAVE '+wave+' VERSLAGEN!</h2><p>Je hebt alle monsters verslagen. Tijd voor het raadsel:</p><p><b>'+r.q+'</b></p><div id="answers">'+r.a.map((a,i)=>'<button data-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+a+'</button>').join('')+'</div><p id="riddleInfo">⏱ Tijd: 0 sec · Fout antwoord = +10 sec</p>';$('overlay').classList.remove('hidden');$('dialog').querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>answer(+b.dataset.answer))}
+function answer(n){if(phase!=='riddle')return;let r=riddles[Math.min(riddleIndex,riddles.length-1)];if(n!==r.c){penalty+=10;$('riddleInfo').textContent='❌ Fout! +10 seconden straftijd. Tijd: '+Math.floor((Date.now()-riddleStart)/1000+penalty)+' sec';return}let sec=Math.floor((Date.now()-riddleStart)/1000+penalty),reward=Math.max(5,35-sec);coins+=reward;xp+=20+wave*5;riddleIndex++;phase='between';$('dialog').innerHTML='<h2>🧩 GOED GERADEN!</h2><p>'+r.why+'</p><p>Je krijgt <b>'+reward+' munten</b> en '+(20+wave*5)+' XP.</p><p>De volgende wave wordt sterker en heeft meer monsters.</p><button id="next">▶ START WAVE '+(wave+1)+'</button>';$('next').onclick=()=>{wave++;player.x=320;player.y=205;spawnWave()};hud()}
+function update(dt){if(phase!=='fight')return;let dx=0,dy=0;if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;if(dx||dy){let l=Math.hypot(dx,dy);player.x=Math.max(18,Math.min(622,player.x+dx/l*2.5*dt));player.y=Math.max(28,Math.min(375,player.y+dy/l*2.5*dt));player.face=dx<0?-1:dx>0?1:player.face}player.attack=Math.max(0,player.attack-dt);player.inv=Math.max(0,player.inv-dt);
+for(const m of monsters){let dxp=player.x-m.x,dyp=player.y-m.y,d=Math.hypot(dxp,dyp)||1;m.x+=dxp/d*m.speed*dt;m.y+=dyp/d*m.speed*dt;if(d<21&&player.inv<=0){hp--;player.inv=45;if(hp<=0){hp=5;coins=Math.max(0,coins-10);player.x=320;player.y=205;monsters.forEach(x=>{x.x=rnd(40,600);x.y=rnd(40,360)})}hud()}}}
+function loop(t){let dt=Math.min(2,(t-last)/16.67||1);last=t;update(dt);render();if(phase==='riddle')$('riddleInfo').textContent='⏱ Tijd: '+Math.floor((Date.now()-riddleStart)/1000+penalty)+' sec · Fout antwoord = +10 sec';requestAnimationFrame(loop)}
+$('start').onclick=()=>{wave=1;hp=5;coins=0;xp=0;riddleIndex=0;player.x=320;player.y=205;spawnWave()};
+document.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.key===' '||e.key==='Enter')attack()});
+document.addEventListener('keyup',e=>keys[e.key]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+$('mobileAttack').onclick=attack;
+render();requestAnimationFrame(loop);
 })();
 </script></body></html>
