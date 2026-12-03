@@ -90,7 +90,8 @@ box(x-12,y-8,24,12,armor);box(x-10,y-6,20,8,light);box(x-3,y-8,6,12,armor);box(x
 box(x-23,y-12,9,20,dark);box(x+14,y-12,9,20,dark);box(x-25,y-14,11,9,armor);box(x+14,y-14,11,9,armor);
 box(x-23,y+5,8,7,light);box(x+15,y+5+armReach,8,7,light);box(x-25,y+10,4,5,'#e6d9c0');box(x-19,y+11,4,5,'#e6d9c0');box(x+15,y+11+armReach,4,5,'#e6d9c0');box(x+21,y+10+armReach,4,5,'#e6d9c0');
 if(wind){box(x+20,y-25,8,3,'#ffb45c');box(x+25,y-30,3,3,'#ff6b54')}
-if(strike){box(x+22,y+3,18,5,'#ff6b54');box(x+36,y-1,4,4,'#ffe08a')}\nif(m.state==='laserCharge'){box(x-5,y-7,10,7,'#ff5bda');box(x-8,y-10,16,3,'#ffd7fa');box(x-3,y-13,6,3,'#fff')}
+if(strike){box(x+22,y+3,18,5,'#ff6b54');box(x+36,y-1,4,4,'#ffe08a')}
+if(m.state==='laserCharge'){box(x-5,y-7,10,7,'#ff5bda');box(x-8,y-10,16,3,'#ffd7fa');box(x-3,y-13,6,3,'#fff')}
 if(recover){box(x+10,y-4,7,5,'#d1a18a')}
 // Kop, oren, gehoornde helm
 box(x-15,y-34,30,23,dark);box(x-12,y-35,24,22,m.color);box(x-20,y-31,8,13,dark);box(x+12,y-31,8,13,dark);
@@ -118,7 +119,8 @@ box(0,0,640,5,'#172f25');box(0,395,640,5,'#172f25');
 function render(){
 background();
 monsters.slice().sort((a,b)=>a.y-b.y).forEach(drawMonster);
-for(const p of projectiles){ctx.save();ctx.globalAlpha=.35;ctx.strokeStyle='#ff3de8';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(p.x-p.vx*4,p.y-p.vy*4);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.globalAlpha=1;ctx.strokeStyle='#ffeaff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(p.x-p.vx*4,p.y-p.vy*4);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore();box(p.x-3,p.y-3,6,6,'#ff5be7')}\ndrawHero(player.x,player.y);
+for(const p of projectiles){ctx.save();ctx.globalAlpha=.35;ctx.strokeStyle='#ff3de8';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(p.x-p.vx*4,p.y-p.vy*4);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.globalAlpha=1;ctx.strokeStyle='#ffeaff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(p.x-p.vx*4,p.y-p.vy*4);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore();box(p.x-3,p.y-3,6,6,'#ff5be7')}
+drawHero(player.x,player.y);
 ctx.fillStyle='#f6e8bd';ctx.font='10px monospace';ctx.fillText('BOSARENA · WAVE '+wave,10,16);
 if(phase==='fight'){ctx.fillStyle='#14251caa';ctx.fillRect(8,365,180,25);ctx.fillStyle='#fff';ctx.fillText('SPATIE = AANVALLEN · ROOD = MONSTER SLAAT · ROZE = LASER',17,381)}
 }
