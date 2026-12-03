@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>Orbit — Jouw veilige plek</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--muted:#93a2bb;--text:#f4f7ff;--line:#27354d;--blue:#6c8cff;--cyan:#69e0dc}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 15%,#1b2b50 0,transparent 36%),radial-gradient(ellipse at 85% 85%,#123b48 0,transparent 32%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;display:grid;place-items:center;padding:28px;overflow-x:hidden}
+    body:before,body:after{content:"";position:fixed;width:330px;height:330px;border:1px solid #ffffff0b;border-radius:50%;pointer-events:none}body:before{top:-190px;right:8%}body:after{bottom:-210px;left:8%;width:440px;height:440px}
+    .shell{width:min(100%,1040px);display:grid;grid-template-columns:1fr 1fr;min-height:640px;border:1px solid #ffffff18;border-radius:28px;overflow:hidden;background:#0d1422dd;box-shadow:0 32px 100px #0008;backdrop-filter:blur(18px)}
+    .story{padding:54px 48px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,#172748 0%,#101b2c 60%,#0d202c 100%);position:relative;overflow:hidden}
+    .story:after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;border:1px solid #ffffff13;right:-240px;bottom:-170px;box-shadow:0 0 0 38px #ffffff08,0 0 0 78px #ffffff05}
+    .brand{display:flex;align-items:center;gap:12px;font:700 21px 'Space Grotesk',sans-serif;letter-spacing:.3px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;color:#071321;font-weight:900;font-size:21px;box-shadow:0 8px 25px #69e0dc35}
+    .eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:18px}
+    h1{font:700 clamp(38px,5vw,58px)/1.04 'Space Grotesk',sans-serif;letter-spacing:-2.5px;margin:0 0 20px;max-width:440px}h1 span{background:linear-gradient(90deg,#9aaeff,#73e9dd);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .intro{color:#b0bfd5;line-height:1.75;font-size:15px;max-width:390px}
+    .features{display:grid;gap:17px;margin-top:45px}.feature{display:flex;gap:13px;align-items:center;color:#dce7f8;font-size:13px}.feature-icon{width:34px;height:34px;border-radius:11px;background:#ffffff0d;border:1px solid #ffffff12;display:grid;place-items:center;font-size:15px}
+    .foot{font-size:11px;color:#7587a2;position:relative;z-index:1}
+    .form-side{padding:54px 48px;display:flex;flex-direction:column;justify-content:center}.form-side h2{font:700 29px 'Space Grotesk',sans-serif;margin:0 0 9px;letter-spacing:-.7px}.sub{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 34px}
+    label{display:block;color:#d9e3f3;font-size:12px;font-weight:700;margin:0 0 9px}.field{width:100%;height:54px;border:1px solid var(--line);border-radius:13px;background:#0b1220;color:white;padding:0 16px;font:500 14px 'DM Sans',sans-serif;outline:none;transition:.2s}.field:focus{border-color:var(--blue);box-shadow:0 0 0 4px #6c8cff20}.field::placeholder{color:#62728d}
+    .primary{width:100%;height:54px;margin-top:17px;border:0;border-radius:13px;background:linear-gradient(100deg,#718dff,#5fd6d3);color:#071321;font:800 14px 'DM Sans',sans-serif;cursor:pointer;box-shadow:0 10px 26px #5c9de52b;transition:transform .18s,filter .18s}.primary:hover{transform:translateY(-2px);filter:brightness(1.07)}.primary:disabled{opacity:.55;cursor:wait;transform:none}
+    .notice{display:none;margin-top:18px;padding:13px 14px;border:1px solid #385b66;background:#102a31;border-radius:12px;color:#a8f0e5;font-size:12px;line-height:1.6}.notice.error{border-color:#75414b;background:#2c1822;color:#ffb8c2}.notice.show{display:block}
+    .switch{margin-top:22px;text-align:center;color:#8393ad;font-size:12px}.switch button,.back{background:none;border:0;color:#9eb3ff;font:700 12px 'DM Sans',sans-serif;cursor:pointer;padding:4px}.back{margin:0 0 18px;padding:0;text-align:left;display:none}.fine{font-size:11px;line-height:1.6;color:#74839d;margin-top:24px}.fine a{color:#a7b9ff}
+    .code{letter-spacing:10px;text-align:center;font:700 24px 'Space Grotesk',sans-serif;padding-left:22px}.hidden{display:none!important}.signed{display:none;text-align:center}.signed .check{width:68px;height:68px;border-radius:22px;background:#163b3b;color:#7ce6d6;display:grid;place-items:center;font-size:30px;margin:0 auto 20px}.signed p{color:var(--muted);font-size:13px;line-height:1.7}.signed strong{color:white;overflow-wrap:anywhere}
+    @media(max-width:760px){body{padding:14px}.shell{grid-template-columns:1fr;min-height:0}.story{padding:28px 28px 30px}.story h1{font-size:39px}.features{grid-template-columns:1fr 1fr;gap:12px;margin-top:25px}.feature{font-size:11px}.foot{margin-top:30px}.form-side{padding:38px 28px 42px}.story .intro{font-size:13px}}
+    @media(max-width:390px){.features{grid-template-columns:1fr}.story{padding:24px}.form-side{padding:32px 22px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="story">
+      <div class="brand"><div class="logo">✦</div> orbit</div>
+      <div>
+        <div class="eyebrow">Een veilige start</div>
+        <h1>Jouw wereld.<br><span>Jouw toegang.</span></h1>
+        <p class="intro">Een rustige, persoonlijke plek die alleen voor jou toegankelijk is. Log veilig in met je Gmail en bevestig dat jij het bent met een code in je mailbox.</p>
+        <div class="features">
+          <div class="feature"><div class="feature-icon">✉</div> Code via e-mail</div>
+          <div class="feature"><div class="feature-icon">⌁</div> Geen wachtwoord nodig</div>
+          <div class="feature"><div class="feature-icon">◈</div> Beveiligde sessie</div>
+          <div class="feature"><div class="feature-icon">✓</div> Alleen Gmail-adressen</div>
+        </div>
+      </div>
+      <div class="foot">© 2026 ORBIT · VEILIG INLOGGEN</div>
+    </section>
+    <section class="form-side">
+      <div id="emailPanel">
+        <h2>Welkom terug</h2>
+        <p class="sub">Vul je Gmail-adres in. We sturen je een eenmalige verificatiecode.</p>
+        <form id="emailForm">
+          <label for="email">GMAIL-ADRES</label>
+          <input class="field" id="email" type="email" placeholder="jij@gmail.com" autocomplete="email" required>
+          <button class="primary" id="sendBtn" type="submit">Stuur mijn verificatiecode&nbsp; →</button>
+        </form>
+        <div id="emailNotice" class="notice" role="status" aria-live="polite"></div>
+        <div class="switch">Je hebt geen wachtwoord nodig. <span style="color:#d8e2f2">Simpel en veilig.</span></div>
+        <p class="fine">Door verder te gaan, gebruik je e-mail om je identiteit te bevestigen. Je verificatiecode is persoonlijk: deel hem met niemand.</p>
+      </div>
+      <div id="codePanel" class="hidden">
+        <button class="back" id="backBtn" type="button">← Ander e-mailadres</button>
+        <h2>Check je inbox</h2>
+        <p class="sub">We hebben een code gestuurd naar <strong id="sentTo"></strong>. Vul de code hieronder in om veilig in te loggen.</p>
+        <form id="codeForm">
+          <label for="code">6-CIJFERIGE CODE</label>
+          <input class="field code" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>
+          <button class="primary" id="verifyBtn" type="submit">Verifieer en log in&nbsp; →</button>
+        </form>
+        <div id="codeNotice" class="notice" role="status" aria-live="polite"></div>
+        <div class="switch">Geen code ontvangen? <button id="resendBtn" type="button">Stuur opnieuw</button></div>
+      </div>
+      <div id="signedPanel" class="signed">
+        <div class="check">✓</div>
+        <h2>Je bent ingelogd!</h2>
+        <p>Je e-mailadres is succesvol geverifieerd.<br><strong id="signedEmail"></strong></p>
+        <button class="primary" id="logoutBtn" type="button">Uitloggen</button>
+      </div>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Vul deze twee waarden in vanuit Supabase → Project Settings → API.
+    const SUPABASE_URL = "VUL_HIER_JE_SUPABASE_PROJECT_URL_IN";
+    const SUPABASE_ANON_KEY = "VUL_HIER_JE_SUPABASE_ANON_KEY_IN";
+    const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("VUL_HIER") && !SUPABASE_ANON_KEY.includes("VUL_HIER");
+    const client = configured && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    const $ = id => document.getElementById(id);
+    let currentEmail = "";
+    function notice(id, message, error=false){const el=$(id);el.textContent=message;el.className="notice show"+(error?" error":"")}
+    function busy(button,on,label){button.disabled=on;if(on)button.textContent="Even geduld…";else button.textContent=label}
+    function show(panel){["emailPanel","codePanel","signedPanel"].forEach(id=>$(id).classList.toggle("hidden",id!==panel));if(panel==="signedPanel")$("signedPanel").style.display="block";else $("signedPanel").style.display="none"}
+    function ready(){if(!client){notice("emailNotice","De website is klaar, maar de beheerder moet eerst Supabase instellen. Volg hiervoor README.md in GitHub.",true);return false}return true}
+    async function sendCode(){
+      if(!ready())return;
+      const email=$("email").value.trim().toLowerCase();
+      if(!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@gmail\.com$/i.test(email)){notice("emailNotice","Gebruik een geldig Gmail-adres dat eindigt op @gmail.com.",true);return}
+      busy($("sendBtn"),true,"Stuur mijn verificatiecode →");
+      try{
+        const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
+        if(error)throw error;
+        currentEmail=email;$("sentTo").textContent=email;$("code").value="";$("codeNotice").className="notice";show("codePanel");$("code").focus();
+      }catch(err){notice("emailNotice",err.message||"De code kon niet worden verstuurd. Probeer opnieuw.",true)}
+      finally{busy($("sendBtn"),false,"Stuur mijn verificatiecode →")}
+    }
+    $("emailForm").addEventListener("submit",e=>{e.preventDefault();sendCode()});
+    $("codeForm").addEventListener("submit",async e=>{
+      e.preventDefault();if(!client)return;
+      const token=$("code").value.trim();if(!/^\d{6}$/.test(token)){notice("codeNotice","Vul de volledige code van 6 cijfers in.",true);return}
+      busy($("verifyBtn"),true,"Verifieer en log in →");
+      try{
+        const {data,error}=await client.auth.verifyOtp({email:currentEmail,token,type:"email"});
+        if(error)throw error;
+        $("signedEmail").textContent=data.user?.email||currentEmail;show("signedPanel");
+      }catch(err){notice("codeNotice",err.message||"Deze code is ongeldig of verlopen. Vraag een nieuwe code aan.",true)}
+      finally{busy($("verifyBtn"),false,"Verifieer en log in →")}
+    });
+    $("resendBtn").addEventListener("click",sendCode);
+    $("backBtn").addEventListener("click",()=>{show("emailPanel");$("email").value=currentEmail});
+    $("logoutBtn").addEventListener("click",async()=>{if(client)await client.auth.signOut();currentEmail="";$("email").value="";show("emailPanel")});
+    if(client){client.auth.getSession().then(({data})=>{if(data.session){$("signedEmail").textContent=data.session.user.email;show("signedPanel")}})}
+  </script>
+</body>
+</html>
