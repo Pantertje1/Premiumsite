@@ -149,7 +149,7 @@ let dxp=player.x-m.x,dyp=player.y-m.y,d=Math.hypot(dxp,dyp)||1;
 m.cooldown=Math.max(0,m.cooldown-dt);m.stateTimer=Math.max(0,m.stateTimer-dt);m.hit=Math.max(0,m.hit-dt);
 if(m.state==='idle'){
 if(d>34){m.x+=dxp/d*m.speed*dt;m.y+=dyp/d*m.speed*dt}
-if(d<52&&m.cooldown<=0){m.state='windup';m.stateTimer=25;m.didHit=false}else if(d>=52&&d<270&&m.cooldown<=0){m.state='laserCharge';m.stateTimer=5;m.aimAngle=Math.atan2(player.y-m.y,player.x-m.x);m.laserX=m.x;m.laserY=m.y-18}
+if(d<52&&m.cooldown<=0){m.state='windup';m.stateTimer=25;m.didHit=false}else if(d>=52&&d<270&&m.cooldown<=0){m.state='laserCharge';m.stateTimer=12;m.aimAngle=Math.atan2(player.y-m.y,player.x-m.x);m.laserX=m.x;m.laserY=m.y-18}
 }else if(m.state==='laserCharge'){
 if(m.stateTimer<=0){projectiles.push({x:m.laserX,y:m.laserY,angle:m.aimAngle,life:34,width:25,beam:true});m.state='recover';m.stateTimer=38;m.cooldown=280+wave*14}
 }else if(m.state==='windup'){
