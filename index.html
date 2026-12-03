@@ -28,7 +28,7 @@ button:hover{color:#ffe45c;border-color:#ffe45c}button:disabled{opacity:.4}
 (()=> {
 const c=document.getElementById('screen'),g=c.getContext('2d'),$=id=>document.getElementById(id);
 g.imageSmoothingEnabled=false;
-const keys={};let mode='intro',world={x:355,y:250},hp=20,maxHp=20,lv=1,gold=0,steps=0,enemy=null,turn=0,bullets=[],soul={x:360,y:350},frame=0,dialogue='',choice=0,actCount=0,invul=0,ending=false;
+const keys={};let mode='intro',world={x:355,y:250},hp=20,maxHp=20,lv=1,gold=0,steps=0,enemy=null,turn=0,bullets=[],soul={x:360,y:350},frame=0,dialogue='',choice=0,actCount=0,invul=0,ending=false,dodgeTimer=0,enemyDefeated=false;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function hud(){$('hp').textContent=hp+' / '+maxHp;$('lv').textContent=lv;$('gold').textContent=gold}
 function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -45,19 +45,19 @@ rect(326,65,68,34,'#312b39');rect(333,71,54,23,'#65546a');text('UITGANG',360,88,
 }
 function hero(x,y){rect(x-9,y-12,18,22,'#d7a16f');rect(x-10,y-18,20,9,'#432b31');rect(x-9,y-4,18,15,'#9b334a');rect(x-8,y+10,7,7,'#ddd');rect(x+2,y+10,7,7,'#ddd');rect(x-5,y-7,3,3,'#111');rect(x+3,y-7,3,3,'#111')}
 function enemyArt(x,y){g.save();g.translate(x,y);g.fillStyle='#9c9bba';g.beginPath();g.ellipse(0,0,32,27,0,0,Math.PI*2);g.fill();rect(-24,-17,9,13,'#c7c5df');rect(15,-17,9,13,'#c7c5df');rect(-17,-5,9,8,'#fff');rect(8,-5,9,8,'#fff');rect(-13,-3,4,5,'#352d4d');rect(12,-3,4,5,'#352d4d');text('˘',0,17,20,'#51415c','center');g.restore()}
-function drawWorld(){forest();enemyArt(540,230);hero(world.x,world.y);text('WASD: LOPEN',14,25,12,'#d5d0b9')}
+function drawWorld(){forest();if(!enemyDefeated)enemyArt(540,230);hero(world.x,world.y);text('WASD: LOPEN',14,25,12,'#d5d0b9');text('UITGANG ↑',360,52,13,'#ffe45c','center')}
 function beginBattle(){mode='menu';enemy={name:'FLOOF',hp:18,max:18,spared:false,mercy:0,turns:0};bullets=[];soul={x:360,y:350};turn=0;actCount=0;menu()}
 function menu(){mode='menu';overlay('FLOOF staat in de weg!','Een pluizig wezen springt nieuwsgierig voor je neus. Wat doe je?', '<button data-action="fight">⚔ FIGHT</button><button data-action="act">☺ ACT</button><button data-action="item">✚ ITEM</button><button data-action="mercy">♥ MERCY</button>');document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>action(b.dataset.action))}
 function say(title,msg,btn='Verder',fn=menu){mode='talk';overlay(title,msg,'<button id="continue">'+btn+' ▶</button>');$('continue').onclick=fn}
 function action(a){
 if(a==='fight'){let damage=4+Math.floor(Math.random()*4)+lv;enemy.hp-=damage;if(enemy.hp<=0){enemy.hp=0;win(false);return}say('Je valt aan!','Je raakt FLOOF voor '+damage+' schade. FLOOF kijkt een beetje verdrietig...','Verder',enemyTurn);return}
-if(a==='act'){actCount++;enemy.mercy=Math.min(100,enemy.mercy+45);say('ACT — AAIEN','Je aait FLOOF voorzichtig. Zijn staart begint te kwispelen. MERCY-kans: '+enemy.mercy+'%.','Verder',enemyTurn);return}
+if(a==='act'){actCount++;enemy.mercy=Math.min(100,enemy.mercy+50);say('ACT — AAIEN','Je aait FLOOF voorzichtig. Zijn staart begint te kwispelen. MERCY-kans: '+enemy.mercy+'%.','Verder',enemyTurn);return}
 if(a==='item'){if(hp>=maxHp){say('ITEM','Je rugzak is leeg. Je HP is al helemaal vol!','Terug',menu);return}hp=Math.min(maxHp,hp+8);hud();say('ITEM — APPEL','Je eet een appel. Je herstelt 8 HP.','Verder',enemyTurn);return}
 if(a==='mercy'){if(enemy.mercy>=100){win(true)}else say('MERCY','FLOOF is nog niet klaar om vrienden te worden. Probeer ACT!','Terug',enemyTurn)}
 }
-function enemyTurn(){mode='dodge';turn++;enemy.turns++;soul={x:360,y:355};bullets=[];let count=5+Math.min(5,turn);for(let i=0;i<count;i++){let side=i%2;bullets.push({x:side?650:-20,y:290+(i%4)*22,vx:side?-2.1:2.1,vy:(i%3-1)*.45,r:7})}hide();$('help').textContent='ONTWIJK! Beweeg je rode ziel met WASD of pijltjes. Overleef de aanval!';}
+function enemyTurn(){mode='dodge';turn++;enemy.turns++;dodgeTimer=420;soul={x:360,y:350};bullets=[];let count=7+Math.min(4,turn);for(let i=0;i<count;i++){let side=i%2;bullets.push({x:side?660:-20,y:275+(i%5)*27,vx:side?-2.5:2.5,vy:(i%3-1)*.55,r:7})}hide();$('help').textContent='ONTWIJK! Beweeg je rode ziel met WASD of pijltjes. De aanval duurt ongeveer 7 seconden.';}
 function win(spared){mode='won';bullets=[];gold+=spared?12:6;steps++;if(spared){say('JE HEBT EEN VRIEND GEMAAKT!','FLOOF kwispelt vrolijk. Je krijgt 12 goud. Je hoeft niet altijd te vechten.','Verder',finishBattle)}else{say('GEWONNEN','FLOOF rent weg. Je krijgt 6 goud.','Verder',finishBattle)}}
-function finishBattle(){mode='world';world.x=355;world.y=250;enemy=null;hud();hide();$('help').textContent='Loop verder door het donkere woud. Zoek de uitgang bovenaan!'}
+function finishBattle(){mode='world';world.x=355;world.y=250;enemy=null;enemyDefeated=true;bullets=[];hud();hide();$('help').textContent='FLOOF is weg! Loop naar de gele UITGANG bovenaan (midden van het pad).'}
 function drawBattle(){
 rect(0,0,720,480,'#08080b');text('FLOOF',360,38,21,'#fff','center');text('HP '+enemy.hp+' / '+enemy.max,360,65,13,'#ddd','center');enemyArt(360,150);
 rect(72,235,576,196,'#fff');rect(78,241,564,184,'#000');
@@ -65,8 +65,8 @@ if(mode==='menu'||mode==='talk'||mode==='won'){text('FLOOF kijkt je aan.',360,33
 if(mode==='dodge'){text('ONTWIJK DE AANVAL!',360,264,16,'#fff','center');for(const b of bullets){g.fillStyle='#fff';g.beginPath();g.arc(b.x,b.y,b.r,0,Math.PI*2);g.fill()}if(invul%8<4){rect(soul.x-6,soul.y-6,12,12,'#ff334d');rect(soul.x-2,soul.y-2,4,4,'#fff')}}
 text('❤️ '+hp+'/'+maxHp,82,462,14,'#ff6679');
 }
-function update(){frame++;if(mode==='world'){let dx=0,dy=0;if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;world.x=clamp(world.x+dx*2.7,20,700);world.y=clamp(world.y+dy*2.7,25,455);if(Math.hypot(world.x-540,world.y-230)<37)beginBattle();if(world.y<80&&world.x>315&&world.x<405){lv++;maxHp+=2;hp=maxHp;gold+=10;hud();world.y=410;world.x=360;say('NIEUWE PLEK','Je vindt een oud kampvuur. Je wordt sterker! LV stijgt naar '+lv+'. Je krijgt 10 goud.','Verder',()=>{mode='world';hide()})}}
-if(mode==='dodge'){let dx=0,dy=0;if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;soul.x=clamp(soul.x+dx*3.2,90,630);soul.y=clamp(soul.y+dy*3.2,250,416);for(const b of bullets){b.x+=b.vx;b.y+=b.vy;if(Math.hypot(soul.x-b.x,soul.y-b.y)<13&&invul<=0){hp=Math.max(0,hp-2);invul=50;hud();if(hp<=0){hp=maxHp;hud();say('JE ZIEL HERSTELT','Je valt neer, maar je ziel brengt je terug. Je HP is hersteld.','Verder',enemyTurn);return}}}bullets=bullets.filter(b=>b.x>-35&&b.x<755);if(invul>0)invul--;if(frame%210===0||turn>0&&bullets.length===0){mode='menu';$('help').textContent='Kies je volgende actie.';say('JOUW BEURT','Je hebt de aanval overleefd! Wat doe je nu?','Kies actie',menu)}}
+function update(){frame++;if(mode==='world'){let dx=0,dy=0;if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;world.x=clamp(world.x+dx*3.2,20,700);world.y=clamp(world.y+dy*3.2,20,455);if(!enemyDefeated&&Math.hypot(world.x-540,world.y-230)<42)beginBattle();if(world.y<120&&world.x>260&&world.x<460){lv++;maxHp+=2;hp=maxHp;gold+=10;hud();world.y=410;world.x=360;$('area').textContent='De oude ruïne';say('NIEUWE PLEK ONTDEKT!','Je bent door de uitgang gegaan en vindt een oude ruïne. Je wordt sterker! LV stijgt naar '+lv+'. Je krijgt 10 goud.','Verder',()=>{mode='world';hide();$('help').textContent='Je bent in de oude ruïne. Dit is het einde van het eerste gebied!'});}}
+if(mode==='dodge'){let dx=0,dy=0;if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;soul.x=clamp(soul.x+dx*3.2,90,630);soul.y=clamp(soul.y+dy*3.2,250,416);dodgeTimer--;for(const b of bullets){b.x+=b.vx;b.y+=b.vy;if(Math.hypot(soul.x-b.x,soul.y-b.y)<13&&invul<=0){hp=Math.max(0,hp-2);invul=50;hud();if(hp<=0){hp=maxHp;hud();say('JE ZIEL HERSTELT','Je valt neer, maar je ziel brengt je terug. Je HP is hersteld.','Verder',enemyTurn);return}}}bullets=bullets.filter(b=>b.x>-35&&b.x<755);if(invul>0)invul--;if(dodgeTimer<=0){bullets=[];mode='menu';$('help').textContent='Kies je volgende actie.';say('JOUW BEURT','Je hebt de volledige aanval overleefd! Wat doe je nu?','Kies actie',menu)}}
 }
 function loop(){update();if(mode==='world')drawWorld();else if(enemy)drawBattle();else{rect(0,0,720,480,'#08080b');text('SOULBOUND',360,240,30,'#fff','center')}requestAnimationFrame(loop)}
 $('start').onclick=()=>{mode='world';hide();$('help').textContent='Loop naar FLOOF (het paarse wezen) en ontdek wat er gebeurt.';hud()};
