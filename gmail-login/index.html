@@ -83,21 +83,21 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // Vul deze twee waarden in vanuit Supabase → Project Settings → API.
-    const SUPABASE_URL = "VUL_HIER_JE_SUPABASE_PROJECT_URL_IN";
-    const SUPABASE_ANON_KEY = "VUL_HIER_JE_SUPABASE_ANON_KEY_IN";
-    const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("VUL_HIER") && !SUPABASE_ANON_KEY.includes("VUL_HIER");
+    // Supabase Orbit project — gebruik alleen de publieke publishable key in de browser.
+    const SUPABASE_URL = "https://edihwyiirkmhxokepzox.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_raX5kOzgXQprpoWjv27Cuw_5raZABsP";
+    const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.includes("VUL_HIER");
     const client = configured && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
     const $ = id => document.getElementById(id);
     let currentEmail = "";
     function notice(id, message, error=false){const el=$(id);el.textContent=message;el.className="notice show"+(error?" error":"")}
     function busy(button,on,label){button.disabled=on;if(on)button.textContent="Even geduld…";else button.textContent=label}
     function show(panel){["emailPanel","codePanel","signedPanel"].forEach(id=>$(id).classList.toggle("hidden",id!==panel));if(panel==="signedPanel")$("signedPanel").style.display="block";else $("signedPanel").style.display="none"}
-    function ready(){if(!client){notice("emailNotice","De website is klaar, maar de beheerder moet eerst Supabase instellen. Volg hiervoor README.md in GitHub.",true);return false}return true}
+    function ready(){if(!client){notice("emailNotice","Supabase kon niet worden geladen. Controleer je internetverbinding en vernieuw de pagina.",true);return false}return true}
     async function sendCode(){
       if(!ready())return;
       const email=$("email").value.trim().toLowerCase();
-      if(!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@gmail\.com$/i.test(email)){notice("emailNotice","Gebruik een geldig Gmail-adres dat eindigt op @gmail.com.",true);return}
+      if(!/^[a-z0-9.!#$%&'*+/=?^`_{|}~-]+@gmail\.com$/i.test(email)){notice("emailNotice","Gebruik een geldig Gmail-adres dat eindigt op @gmail.com.",true);return}
       busy($("sendBtn"),true,"Stuur mijn verificatiecode →");
       try{
         const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
