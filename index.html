@@ -37,31 +37,39 @@ const riddles=[
 {q:'Ik ben een getal van twee cijfers. Mijn cijfers samen zijn 9. Draai je mij om, dan word ik 27 kleiner. Welk getal ben ik?',a:['36','45','54','63'],c:3,why:'63 omgedraaid is 36. Dat is precies 27 kleiner.'},
 {q:'Drie schakelaars staan buiten een kamer. Eén bedient een lamp binnen. Je mag één keer de kamer in. Hoe weet je welke schakelaar het is?',a:['Alle schakelaars tegelijk','Gebruik licht én warmte','Gok gewoon','Dat kan niet'],c:1,why:'Laat één lamp even aan, zet uit; voel welke lamp warm is. De brandende lamp hoort bij de andere.'}
 ];
-let wave=1,hp=5,coins=0,xp=0,player={x:320,y:205,face:1,attack:0,attackCooldown:0,inv:0},monsters=[],keys={},phase='intro',riddleStart=0,penalty=0,riddleIndex=0,last=0,spawned=0;
+let wave=1,hp=5,coins=0,xp=0,player={x:320,y:205,face:1,attack:0,attackCooldown:0,inv:0,moving:false,animTime:0},monsters=[],keys={},phase='intro',riddleStart=0,penalty=0,riddleIndex=0,last=0,spawned=0;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function hud(){$('hp').textContent=hp;$('coins').textContent=coins;$('xp').textContent=xp;$('wave').textContent=wave;$('left').textContent=monsters.length}
 function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
 function drawTree(x,y){box(x+7,y+3,14,24,'#4b3027');box(x+9,y+3,4,22,'#795039');box(x-2,y-17,32,27,'#183d2d');box(x+2,y-25,25,17,'#28603b');box(x+7,y-31,15,12,'#397849');box(x+4,y-19,7,5,'#4c9250');box(x+19,y-12,7,6,'#43834a');box(x+3,y-5,6,5,'#4c9250');box(x+14,y-24,5,4,'#67a45b');box(x+11,y-13,5,4,'#173b2a')}
 function drawHero(x,y){
+// Wandel-, idle- en schadeanimatie
+let moving=player.moving,step=moving?Math.sin(player.animTime*.55):0,bob=moving?Math.abs(step)*2:Math.sin(player.animTime*.08)*.6;
+y+=bob;
+if(player.inv>0&&Math.floor(player.inv/4)%2===0)ctx.globalAlpha=.45;
 // Schaduw en cape
 ctx.fillStyle='#17251e99';ctx.beginPath();ctx.ellipse(x,y+18,16,5,0,0,Math.PI*2);ctx.fill();
 box(x-11,y-7,22,22,'#542f36');box(x-14,y-3,5,17,'#713e42');box(x+9,y-3,5,17,'#713e42');box(x-9,y+8,18,8,'#382b35');
 // Laarzen en broek
-box(x-10,y+8,8,11,'#28364a');box(x+2,y+8,8,11,'#28364a');box(x-11,y+15,9,5,'#5c392c');box(x+2,y+15,9,5,'#5c392c');box(x-11,y+17,9,2,'#c19a58');box(x+2,y+17,9,2,'#c19a58');
+box(x-10,y+8+step*3,8,11,'#28364a');box(x+2,y+8-step*3,8,11,'#28364a');box(x-11,y+15+step*3,9,5,'#5c392c');box(x+2,y+15-step*3,9,5,'#5c392c');box(x-11,y+17+step*3,9,2,'#c19a58');box(x+2,y+17-step*3,9,2,'#c19a58');
 // Tuniek met schouderstukken en riem
 box(x-12,y-8,24,20,'#235b82');box(x-15,y-5,6,13,'#b17c45');box(x+9,y-5,6,13,'#b17c45');box(x-10,y-7,20,16,'#347fa6');box(x-3,y-7,6,16,'#1d4b70');box(x-11,y+8,22,4,'#70472f');box(x-3,y+7,6,5,'#e1bd69');box(x-1,y-3,2,7,'#e7d29a');
 // Armen en handschoenen
-box(x-16,y-3,5,12,'#d59b70');box(x+11,y-3,5,12,'#d59b70');box(x-16,y+6,5,4,'#684632');box(x+11,y+6,5,4,'#684632');
+box(x-16,y-3-step*2,5,12,'#d59b70');box(x+11,y-3+step*2,5,12,'#d59b70');box(x-16,y+6-step*2,5,4,'#684632');box(x+11,y+6+step*2,5,4,'#684632');
 // Hoofd, haar en gezicht
 box(x-9,y-25,18,18,'#dca878');box(x-10,y-29,20,8,'#49302a');box(x-9,y-33,17,6,'#62402e');box(x-12,y-25,4,10,'#49302a');box(x+8,y-25,4,10,'#49302a');box(x-8,y-17,16,5,'#dca878');
 box(x-7,y-21,5,4,'#f3e7c7');box(x+2,y-21,5,4,'#f3e7c7');box(x-5,y-20,2,3,'#263448');box(x+4,y-20,2,3,'#263448');box(x-1,y-15,3,2,'#a86651');box(x-4,y-11,8,2,'#713d38');
 // Kleine gouden gesp en cape-embleem
 box(x-2,y-1,4,4,'#f0cf70');box(x-1,y-6,2,3,'#f6df9a');
+// Zwaardarm beweegt mee tijdens het lopen
+if(moving&&player.attack<=0){box(player.face===1?x+12:x-17,y-2+step*3,5,9,'#d59b70');box(player.face===1?x+12:x-17,y+5+step*3,5,4,'#684632')}
 if(player.attack>0){
+let swing=Math.sin((14-player.attack)/14*Math.PI);
 let sx=player.face===1?x+13:x-31;
-box(sx,y-8,18,3,'#dce8e7');box(sx+ (player.face===1?14:0),y-11,4,9,'#f4d36e');
+box(sx,y-8-swing*7,18,3,'#dce8e7');box(sx+ (player.face===1?14:0),y-11-swing*7,4,9,'#f4d36e');
 box(player.face===1?x+10:x-14,y-7,5,7,'#815333');box(player.face===1?x+12:x-16,y-9,3,3,'#d8b46b');
 }
+ctx.globalAlpha=1;
 }
 function drawMonster(m){
 let x=m.x,y=m.y;
@@ -129,6 +137,7 @@ if(phase!=='fight')return;
 let dx=0,dy=0;
 if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;
 if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;
+player.moving=!!(dx||dy);if(player.moving)player.animTime+=dt;
 if(dx||dy){let l=Math.hypot(dx,dy);player.x=Math.max(18,Math.min(622,player.x+dx/l*2.5*dt));player.y=Math.max(28,Math.min(375,player.y+dy/l*2.5*dt));player.face=dx<0?-1:dx>0?1:player.face}
 player.attack=Math.max(0,player.attack-dt);
 player.attackCooldown=Math.max(0,player.attackCooldown-dt);
@@ -147,11 +156,11 @@ m.didHit=true;
 let hitDistance=Math.hypot(player.x-m.x,player.y-m.y);
 if(hitDistance<48&&player.inv<=0){
 hp--;player.inv=48;
-if(hp<=0){hp=5;coins=Math.max(0,coins-10);player.x=320;player.y=205;monsters.forEach(other=>{other.x=rnd(40,600);other.y=rnd(40,360);other.state='idle';other.cooldown=45})}
+if(hp<=0){hp=5;coins=Math.max(0,coins-10);player.x=320;player.y=205;monsters.forEach(other=>{other.x=rnd(40,600);other.y=rnd(40,360);other.state='idle';other.cooldown=85})}
 hud();
 }
 }
-if(m.stateTimer<=0){m.state='recover';m.stateTimer=24;m.cooldown=65+wave*3}
+if(m.stateTimer<=0){m.state='recover';m.stateTimer=24;m.cooldown=110+wave*5}
 }else if(m.state==='recover'){
 if(m.stateTimer<=0)m.state='idle';
 }
