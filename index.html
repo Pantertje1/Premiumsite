@@ -65,21 +65,32 @@ box(player.face===1?x+10:x-14,y-7,5,7,'#815333');box(player.face===1?x+12:x-16,y
 }
 function drawMonster(m){
 let x=m.x,y=m.y;
-ctx.fillStyle='#17251e99';ctx.beginPath();ctx.ellipse(x,y+16,17,5,0,0,Math.PI*2);ctx.fill();
-// Achterpoten en klauwen
-box(x-12,y+7,9,11,'#332d3c');box(x+3,y+7,9,11,'#332d3c');box(x-14,y+15,11,4,'#b6a18a');box(x+3,y+15,11,4,'#b6a18a');box(x-15,y+17,4,2,'#e5d7bd');box(x+11,y+17,4,2,'#e5d7bd');
-// Lijf met buikplaat
-box(x-15,y-9,30,22,m.color);box(x-12,y-5,24,15,m.color);box(x-8,y-2,16,11,'#b6a28d');box(x-6,y,12,7,'#d1bda0');box(x-2,y-1,4,8,'#8e796c');
-// Schouders, armen en handen
-box(x-20,y-7,7,13,m.color);box(x+13,y-7,7,13,m.color);box(x-21,y+3,7,6,'#473442');box(x+14,y+3,7,6,'#473442');box(x-22,y+7,5,3,'#d1bda0');box(x+17,y+7,5,3,'#d1bda0');
-// Kop, oren en hoorns
-box(x-13,y-25,26,20,m.color);box(x-18,y-23,7,12,m.color);box(x+11,y-23,7,12,m.color);box(x-16,y-29,6,10,'#d5c6a9');box(x+10,y-29,6,10,'#d5c6a9');box(x-11,y-31,5,8,'#e5d8bb');box(x+6,y-31,5,8,'#e5d8bb');box(x-10,y-23,20,4,'#332b39');
-// Ogen met gloed, neus en tanden
-box(x-9,y-19,7,6,'#f6d66b');box(x+2,y-19,7,6,'#f6d66b');box(x-7,y-18,3,4,'#2b202c');box(x+4,y-18,3,4,'#2b202c');box(x-2,y-12,4,3,'#45313a');box(x-6,y-8,12,4,'#352630');box(x-4,y-7,3,3,'#eee0c4');box(x+2,y-7,3,3,'#eee0c4');
-// Rugplaat en littekens
-box(x-3,y-4,6,3,'#8c4c48');box(x-12,y-2,3,5,'#d29a75');box(x+9,y-2,3,5,'#d29a75');
-// Levensbalk
-box(x-16,y-39,32,6,'#111');box(x-15,y-38,30,4,'#702f39');box(x-15,y-38,30*Math.max(0,m.hp/m.max),4,'#9bdb72');
+const dark=m.dark,light=m.light,armor=m.armor;
+ctx.fillStyle='#101b18aa';ctx.beginPath();ctx.ellipse(x,y+20,22,7,0,0,Math.PI*2);ctx.fill();
+// Aura en stekels achter het lichaam
+box(x-18,y-25,5,18,dark);box(x+13,y-25,5,18,dark);box(x-14,y-36,5,11,light);box(x+9,y-36,5,11,light);
+// Poten, zware voeten en klauwen
+box(x-14,y+8,11,13,dark);box(x+3,y+8,11,13,dark);box(x-16,y+17,13,5,light);box(x+3,y+17,13,5,light);
+box(x-17,y+20,5,3,'#e6d9c0');box(x-9,y+20,4,3,'#e6d9c0');box(x+7,y+20,4,3,'#e6d9c0');box(x+14,y+20,5,3,'#e6d9c0');
+// Groot gespierd lijf en buik
+box(x-17,y-13,34,27,dark);box(x-14,y-15,28,27,m.color);box(x-10,y-9,20,19,light);box(x-7,y-5,14,13,'#c7b59a');box(x-3,y-3,6,9,'#8e796c');
+// Borstpantser met metalen randen
+box(x-12,y-8,24,12,armor);box(x-10,y-6,20,8,light);box(x-3,y-8,6,12,armor);box(x-1,y-7,2,9,'#f2d17b');box(x-13,y-11,6,5,'#c5a56d');box(x+7,y-11,6,5,'#c5a56d');
+// Armen, schouderplaten en scherpe klauwen
+box(x-23,y-12,9,20,dark);box(x+14,y-12,9,20,dark);box(x-25,y-14,11,9,armor);box(x+14,y-14,11,9,armor);
+box(x-23,y+5,8,7,light);box(x+15,y+5,8,7,light);box(x-25,y+10,4,5,'#e6d9c0');box(x-19,y+11,4,5,'#e6d9c0');box(x+15,y+11,4,5,'#e6d9c0');box(x+21,y+10,4,5,'#e6d9c0');
+// Kop, oren, gehoornde helm
+box(x-15,y-34,30,23,dark);box(x-12,y-35,24,22,m.color);box(x-20,y-31,8,13,dark);box(x+12,y-31,8,13,dark);
+box(x-16,y-43,7,13,light);box(x+9,y-43,7,13,light);box(x-12,y-47,5,11,'#e8dec7');box(x+7,y-47,5,11,'#e8dec7');
+box(x-12,y-32,24,5,armor);box(x-5,y-35,10,5,'#d7b76c');
+// Ogen met gloed en dreigende bek
+box(x-10,y-27,7,7,'#ffe36d');box(x+3,y-27,7,7,'#ffe36d');box(x-8,y-26,3,5,'#211b29');box(x+5,y-26,3,5,'#211b29');
+box(x-3,y-19,6,4,dark);box(x-8,y-16,16,6,'#281e2a');box(x-6,y-15,4,4,'#f1e4c9');box(x+2,y-15,4,4,'#f1e4c9');box(x-2,y-11,4,2,'#9b514d');
+// Littekens en gloeiend merkteken
+box(x-17,y-4,3,9,'#d88b73');box(x+14,y-4,3,9,'#d88b73');box(x-2,y-1,4,4,'#f3d16f');
+// Levensbalk met duidelijke HP-waarde
+box(x-24,y-57,48,9,'#101018');box(x-22,y-55,44,5,'#702d39');box(x-22,y-55,44*Math.max(0,m.hp/m.max),5,'#a8e36e');
+ctx.fillStyle='#fff4d8';ctx.font='8px monospace';ctx.textAlign='center';ctx.fillText(m.hp+'/'+m.max,x,y-60);ctx.textAlign='start';
 }
 function background(){
 box(0,0,640,400,'#284e38');
@@ -98,12 +109,12 @@ drawHero(player.x,player.y);
 ctx.fillStyle='#f6e8bd';ctx.font='10px monospace';ctx.fillText('BOSARENA · WAVE '+wave,10,16);
 if(phase==='fight'){ctx.fillStyle='#14251caa';ctx.fillRect(8,365,180,25);ctx.fillStyle='#fff';ctx.fillText('SPATIE = AANVALLEN',17,381)}
 }
-function spawnWave(){phase='fight';monsters=[];let count=wave+1;for(let i=0;i<count;i++){let hpM=1+Math.floor((wave-1)/2);monsters.push({x:rnd(45,595),y:rnd(55,345),hp:hpM,max:hpM,speed:0.35+wave*.035,color:['#8c5c43','#6b668e','#477b64','#98614a'][i%4],hit:0})}hud();$('overlay').classList.add('hidden')}
+function spawnWave(){phase='fight';monsters=[];let count=wave+1;for(let i=0;i<count;i++){let hpM=4+wave*2;let skins=[{color:'#8c5c43',dark:'#50333a',light:'#b87855',armor:'#d1a35e'},{color:'#6b668e',dark:'#39364f',light:'#9992bd',armor:'#b8b4cf'},{color:'#477b64',dark:'#244b3e',light:'#79a77a',armor:'#b3a46b'},{color:'#98614a',dark:'#56333a',light:'#d18a61',armor:'#d2b078'}];let skin=skins[i%skins.length];monsters.push({x:rnd(45,595),y:rnd(65,345),hp:hpM,max:hpM,speed:0.35+wave*.035,...skin,hit:0})}hud();$('overlay').classList.add('hidden')}
 function attack(){if(phase!=='fight'||player.attack>0)return;player.attack=12;let target=null,best=45;for(const m of monsters){let d=Math.hypot(m.x-player.x,m.y-player.y);if(d<best){best=d;target=m}}if(target){target.hp--;if(target.hp<=0){coins+=5+wave*3;xp+=10+wave*2;monsters=monsters.filter(m=>m!==target)}hud();if(monsters.length===0)startRiddle()}}
 function startRiddle(){phase='riddle';riddleStart=Date.now();penalty=0;let r=riddles[Math.min(riddleIndex,riddles.length-1)];$('dialog').innerHTML='<h2>🏆 WAVE '+wave+' VERSLAGEN!</h2><p>Je hebt alle monsters verslagen. Tijd voor het raadsel:</p><p><b>'+r.q+'</b></p><div id="answers">'+r.a.map((a,i)=>'<button data-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+a+'</button>').join('')+'</div><p id="riddleInfo">⏱ Tijd: 0 sec · Fout antwoord = +10 sec</p>';$('overlay').classList.remove('hidden');$('dialog').querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>answer(+b.dataset.answer))}
 function answer(n){if(phase!=='riddle')return;let r=riddles[Math.min(riddleIndex,riddles.length-1)];if(n!==r.c){penalty+=10;$('riddleInfo').textContent='❌ Fout! +10 seconden straftijd. Tijd: '+Math.floor((Date.now()-riddleStart)/1000+penalty)+' sec';return}let sec=Math.floor((Date.now()-riddleStart)/1000+penalty),reward=Math.max(5,35-sec);coins+=reward;xp+=20+wave*5;riddleIndex++;phase='between';$('dialog').innerHTML='<h2>🧩 GOED GERADEN!</h2><p>'+r.why+'</p><p>Je krijgt <b>'+reward+' munten</b> en '+(20+wave*5)+' XP.</p><p>De volgende wave wordt sterker en heeft meer monsters.</p><button id="next">▶ START WAVE '+(wave+1)+'</button>';$('next').onclick=()=>{wave++;player.x=320;player.y=205;spawnWave()};hud()}
 function update(dt){if(phase!=='fight')return;let dx=0,dy=0;if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;if(dx||dy){let l=Math.hypot(dx,dy);player.x=Math.max(18,Math.min(622,player.x+dx/l*2.5*dt));player.y=Math.max(28,Math.min(375,player.y+dy/l*2.5*dt));player.face=dx<0?-1:dx>0?1:player.face}player.attack=Math.max(0,player.attack-dt);player.inv=Math.max(0,player.inv-dt);
-for(const m of monsters){let dxp=player.x-m.x,dyp=player.y-m.y,d=Math.hypot(dxp,dyp)||1;m.x+=dxp/d*m.speed*dt;m.y+=dyp/d*m.speed*dt;if(d<21&&player.inv<=0){hp--;player.inv=45;if(hp<=0){hp=5;coins=Math.max(0,coins-10);player.x=320;player.y=205;monsters.forEach(x=>{x.x=rnd(40,600);x.y=rnd(40,360)})}hud()}}}
+for(const m of monsters){let dxp=player.x-m.x,dyp=player.y-m.y,d=Math.hypot(dxp,dyp)||1;m.x+=dxp/d*m.speed*dt;m.y+=dyp/d*m.speed*dt;if(d<27&&player.inv<=0){hp--;player.inv=45;if(hp<=0){hp=5;coins=Math.max(0,coins-10);player.x=320;player.y=205;monsters.forEach(x=>{x.x=rnd(40,600);x.y=rnd(40,360)})}hud()}}}
 function loop(t){let dt=Math.min(2,(t-last)/16.67||1);last=t;update(dt);render();if(phase==='riddle')$('riddleInfo').textContent='⏱ Tijd: '+Math.floor((Date.now()-riddleStart)/1000+penalty)+' sec · Fout antwoord = +10 sec';requestAnimationFrame(loop)}
 $('start').onclick=()=>{wave=1;hp=5;coins=0;xp=0;riddleIndex=0;player.x=320;player.y=205;spawnWave()};
 document.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.key===' '||e.key==='Enter')attack()});
