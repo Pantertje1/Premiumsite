@@ -119,7 +119,7 @@ box(0,0,640,5,'#172f25');box(0,395,640,5,'#172f25');
 function render(){
 background();
 monsters.slice().sort((a,b)=>a.y-b.y).forEach(drawMonster);
-for(const m of monsters){if(m.state==='laserCharge'){let a=Math.atan2(player.y-m.y,m.x===player.x?1:player.x-m.x);ctx.save();ctx.globalAlpha=.22;ctx.strokeStyle='#ff4be8';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(m.x,m.y-18);ctx.lineTo(m.x+Math.cos(a)*720,m.y-18+Math.sin(a)*720);ctx.stroke();ctx.restore()}}for(const p of projectiles){if(!p.beam)continue;let ex=p.x+Math.cos(p.angle)*760,ey=p.y+Math.sin(p.angle)*760;ctx.save();ctx.lineCap='butt';ctx.globalAlpha=.28;ctx.strokeStyle='#ff20dc';ctx.lineWidth=p.width*2.8;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ex,ey);ctx.stroke();ctx.globalAlpha=.9;ctx.strokeStyle='#ff54ed';ctx.lineWidth=p.width;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ex,ey);ctx.stroke();ctx.globalAlpha=1;ctx.strokeStyle='#fff0ff';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ex,ey);ctx.stroke();ctx.restore();}
+for(const m of monsters){if(m.state==='laserCharge'){let a=m.aimAngle;ctx.save();ctx.globalAlpha=.22;ctx.strokeStyle='#ff4be8';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(m.x,m.y-18);ctx.lineTo(m.x+Math.cos(a)*720,m.y-18+Math.sin(a)*720);ctx.stroke();ctx.restore()}}for(const p of projectiles){if(!p.beam)continue;let ex=p.x+Math.cos(p.angle)*760,ey=p.y+Math.sin(p.angle)*760;ctx.save();ctx.lineCap='butt';ctx.globalAlpha=.28;ctx.strokeStyle='#ff20dc';ctx.lineWidth=p.width*2.8;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ex,ey);ctx.stroke();ctx.globalAlpha=.9;ctx.strokeStyle='#ff54ed';ctx.lineWidth=p.width;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ex,ey);ctx.stroke();ctx.globalAlpha=1;ctx.strokeStyle='#fff0ff';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ex,ey);ctx.stroke();ctx.restore();}
 drawHero(player.x,player.y);
 ctx.fillStyle='#f6e8bd';ctx.font='10px monospace';ctx.fillText('BOSARENA · WAVE '+wave,10,16);
 if(phase==='fight'){ctx.fillStyle='#14251caa';ctx.fillRect(8,365,180,25);ctx.fillStyle='#fff';ctx.fillText('SPATIE = AANVALLEN · ROOD = MONSTER SLAAT · ROZE = LASER',17,381)}
@@ -149,9 +149,9 @@ let dxp=player.x-m.x,dyp=player.y-m.y,d=Math.hypot(dxp,dyp)||1;
 m.cooldown=Math.max(0,m.cooldown-dt);m.stateTimer=Math.max(0,m.stateTimer-dt);m.hit=Math.max(0,m.hit-dt);
 if(m.state==='idle'){
 if(d>34){m.x+=dxp/d*m.speed*dt;m.y+=dyp/d*m.speed*dt}
-if(d<52&&m.cooldown<=0){m.state='windup';m.stateTimer=25;m.didHit=false}else if(d>=52&&d<270&&m.cooldown<=0){m.state='laserCharge';m.stateTimer=42}
+if(d<52&&m.cooldown<=0){m.state='windup';m.stateTimer=25;m.didHit=false}else if(d>=52&&d<270&&m.cooldown<=0){m.state='laserCharge';m.stateTimer=65;m.aimAngle=Math.atan2(player.y-m.y,player.x-m.x)}
 }else if(m.state==='laserCharge'){
-if(m.stateTimer<=0){let aim=Math.atan2(player.y-m.y,player.x-m.x);projectiles.push({x:m.x,y:m.y-18,angle:aim,life:34,width:25,beam:true});m.state='recover';m.stateTimer=38;m.cooldown=280+wave*14}
+if(m.stateTimer<=0){projectiles.push({x:m.x,y:m.y-18,angle:m.aimAngle,life:34,width:25,beam:true});m.state='recover';m.stateTimer=38;m.cooldown=280+wave*14}
 }else if(m.state==='windup'){
 if(m.stateTimer<=0){m.state='strike';m.stateTimer=10}
 }else if(m.state==='strike'){
